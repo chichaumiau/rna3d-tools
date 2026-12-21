@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+from heapq import heappop, heappush
 import json
 from pathlib import Path
 import re
@@ -97,6 +98,7 @@ def read_coordinates(text, chain, model):
 def grouped_helices(pairs):
     unused = set(pairs)
     helices = []
+    active_ends = []
     for first, last in pairs:
         if (first, last) not in unused:
             continue
@@ -104,7 +106,11 @@ def grouped_helices(pairs):
         while (first + length, last - length) in unused:
             unused.remove((first + length, last - length))
             length += 1
-        crossing = any(a < first < b < last or first < a < last < b for a, b, _, _ in helices)
+        # Starts are ordered. Only earlier ends still to the right can cross this helix.
+        while active_ends and active_ends[0] <= first:
+            heappop(active_ends)
+        crossing = bool(active_ends and active_ends[0] < last)
+        heappush(active_ends, last)
         helices.append((first, last, length, crossing))
     return helices
 

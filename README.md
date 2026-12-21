@@ -1,50 +1,52 @@
-# Assemble legacy project recovery
+# Assemble2 interchange migration
 
-This workstream recovers project import and selection replay for the 2010
-Assemble application. It uses the independently released Assemble2 viewer
-for modern replay. Its historical-project test requires a project from the
-original application, with provenance and permission for the intended use.
+Import a documented CT or BPSEQ secondary structure and its PDB coordinates
+as a project for Assemble2. This C3 release uses the upstream Assemble2
+revision `1e8840f8973d18168f1bd8fc1565313096119ecd` and the campaign's
+compatibility build `f9f7261c540e0041846a5408147238adc6b4f4e1` for replay.
+[Upstream source](https://github.com/fjossinet/assemble2/tree/1e8840f8973d18168f1bd8fc1565313096119ecd)
+[Compatibility build](https://github.com/chichaumiau/rna3d-tools/tree/f9f7261c540e0041846a5408147238adc6b4f4e1)
 
-The original publication describes CT, BPSEQ, and FASTA with bracket
-notation as secondary-structure inputs. It also describes loading PDB
-coordinates. Those input formats alone do not identify the native saved
-project format. A current Assemble2 example provides a development input
-for the viewer boundary. A native Assemble fixture is required to verify
-historical project compatibility.
+## Install and run
 
-- Original publication. [Jossinet, Ludwig and Westhof, 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2916716/)
-- Original download site, which returned HTTP 404 during recovery. [Assemble](https://www.bioinformatics.org/assemble/)
-- Released viewer. [Assemble2 campaign commit](https://github.com/chichaumiau/rna3d-tools/commit/f9f7261c540e0041846a5408147238adc6b4f4e1)
-
-## Prepare documented exports
-
-`prepare_exports.py` joins a single CT or BPSEQ secondary-structure export
-to one deposited PDB chain. The selected chain must contain the same full,
-canonical RNA sequence in file order. The conversion carries the original
-author residue labels, reciprocal pair endpoints and Cartesian coordinates
-into a project for the pinned Assemble2 loader. The display uses a generated
-grid. The output records source file checksums and the two dependency commits.
-
-Use Python 3.10 or later with the pinned A7 coordinate reader installed in
-the active environment. The output argument must name a new directory.
+Use Python 3.10 or later. Install the pinned A7 coordinate reader before
+installing this tool. Follow the compatibility build's installation steps
+with JDK 17 for the desktop viewer.
 
 ```sh
 python -m pip install 'git+https://github.com/chichaumiau/rna3d-tools.git@dd562b609ad1b2b418479377321a8e2bbe5c5edd'
-python prepare_exports.py ct input.ct deposited.pdb prepared-project --chain A
+python -m pip install .
+rna3d-assemble-prepare ct input.ct input.pdb assembled-project --chain A
 python -B -m unittest -v
 ```
 
-Use `bpseq` for a BPSEQ file. For a multi-model input, pass a one-based
-`--model` ordinal. Alternate atom positions, unknown coordinate atom names,
-and broken or nonreciprocal secondary records fail validation. The PDB path
-carries selected canonical `ATOM` rows. Original GUI layout, tertiary bond
-semantics, global annotations and other native state remain recovery gates.
+Use `bpseq` for BPSEQ input. The output must be a new directory. Open it
+as a project in the compatibility build. It keeps pair endpoints, author
+residue labels, insertion codes and Cartesian coordinates in angstroms.
+The selected PDB chain must have the same canonical RNA sequence in file
+order. Use `--model` to select a one-based ordinal for multi-model inputs.
+The CT sixth column is checked as an integer. Author labels come from PDB.
+Unsupported atom names, alternative locations and nonreciprocal pairs
+fail explicitly. The layout is a generated grid. The versioned receipt
+binds the parsed byte snapshots, source roles and dependency commits.
 
-The public 1S72 5S test prepared a CT and BPSEQ file from the same 38
-observed cis Watson-Crick edge pairs reported by read-only RNAView.
-Independent readback through a clean build of pinned Assemble2 reproduced
-122 residues, 38 pair endpoints and all 2,600 deposited atom coordinates
-in each conversion. A live canvas click at position 4 selected author
-residue 4 in chain 9. This exercise is documented-format preparation.
-The original native project is still required for C3 acceptance.
-[RCSB PDB 1S72](https://www.rcsb.org/structure/1S72)
+The upstream loader restores positional labels. The compatibility build
+preserves author labels and supports live selection with insertion codes.
+The original 2010 Assemble native format and GUI state were unavailable
+for verification. Tests and performance measurements use generated
+software fixtures.
+
+## Performance
+
+Reproduce conversion on synthetic layouts with many separate local stems
+and check robustness with a crossing layout.
+
+```sh
+python -B benchmarks/workload.py --pattern local
+python -B benchmarks/workload.py --pattern crossing
+```
+
+The workload hashes every generated project file. The benchmark compares
+the first runnable converter at `0712477` with the optimized converter.
+Baseline, tool results and independent timings are documented in
+`benchmarks/README.md`.

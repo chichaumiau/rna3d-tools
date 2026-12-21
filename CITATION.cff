@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: Cite the original Assemble article when using the migration tool.
+title: Assemble2 interchange migration
+version: 0.1.0
+type: software
+authors:
+  - name: RNA3D contributors
+preferred-citation:
+  type: article
+  title: "Assemble: an interactive graphical tool to analyze and build RNA architectures at the 2D and 3D levels"
+  authors:
+    - family-names: Jossinet
+      given-names: Fabrice
+    - family-names: Ludwig
+      given-names: Thomas E.
+    - family-names: Westhof
+      given-names: Eric
+  year: 2010
+  doi: 10.1093/bioinformatics/btq321
+  journal: Bioinformatics
