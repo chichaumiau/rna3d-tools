@@ -1,0 +1,15 @@
+[[workload]]
+name = "public-geometry-refinement"
+run = ["python3", "-B", "benchmarks/workload.py"]
+warmup = 1
+timeout = "45s"
+
+[checks]
+build = ["sh", "build.sh"]
+test = ["python3", "-B", "tests/check.py"]
+
+[proof]
+runs = 11
+max_runs = 21
+min_gain = "3%"
+max_memory_growth = "15%"
