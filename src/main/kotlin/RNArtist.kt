@@ -5969,26 +5969,22 @@ class RNArtist : Application() {
 
         this.stage.widthProperty()
             .addListener { obs: ObservableValue<out Number?>?, oldVal: Number?, newVal: Number? ->
-                //mediator.canvas2D.updateKnobs()
-                mediator.canvas2D.repaint()
+                mediator.repaintCanvasIfReady()
             }
 
         this.stage.heightProperty()
             .addListener { obs: ObservableValue<out Number?>?, oldVal: Number?, newVal: Number? ->
-                //mediator.canvas2D.updateKnobs()
-                mediator.canvas2D.repaint()
+                mediator.repaintCanvasIfReady()
             }
 
         this.stage.fullScreenProperty()
             .addListener { obs: ObservableValue<out Boolean?>?, oldVal: Boolean?, newVal: Boolean? ->
-                //mediator.canvas2D.updateKnobs()
-                mediator.canvas2D.repaint()
+                mediator.repaintCanvasIfReady()
             }
 
         this.stage.maximizedProperty()
             .addListener { obs: ObservableValue<out Boolean?>?, oldVal: Boolean?, newVal: Boolean? ->
-                //mediator.canvas2D.updateKnobs()
-                mediator.canvas2D.repaint()
+                mediator.repaintCanvasIfReady()
             }
 
         val screen = Screen.getPrimary()

@@ -1,6 +1,9 @@
 
 # RNArtist: an interactive tool to construct and manage a collection of RNA 2D structures
 
+See the [desktop build and replay guide](benchmarks/README.md) for the
+JDK 21 build, pinned Core dependency, test and startup measurements.
+
 # Screenshots
 
 ![Screen Capture 1](media/screen_capture_1.png)

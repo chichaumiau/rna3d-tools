@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the upstream RNArtist project when using this software."
+title: RNArtist
+authors:
+  - family-names: Jossinet
+    given-names: Fabrice
+version: 1.1.3
+repository-code: https://github.com/fjossinet/RNArtist
+license: MIT

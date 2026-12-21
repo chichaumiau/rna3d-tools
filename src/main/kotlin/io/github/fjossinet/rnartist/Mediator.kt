@@ -34,6 +34,10 @@ class Mediator(val rnartist: RNArtist) {
 
     lateinit var canvas2D: Canvas2D
 
+    fun repaintCanvasIfReady() {
+        if (::canvas2D.isInitialized) canvas2D.repaint()
+    }
+
     val currentDB: RNArtistDB?
         get() = rnartist.currentDB.get()
 

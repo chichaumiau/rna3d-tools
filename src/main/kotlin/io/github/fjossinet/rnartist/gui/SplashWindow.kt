@@ -72,13 +72,8 @@ class SplashWindow(val mediator: Mediator) {
 
         override fun call(): Exception? {
             try {
-                updateMessage("Checking configuration...")
-                Thread.sleep(2000)
-                updateMessage("Warm up scripting engine...")
-                (mediator.scriptEngine.eval("1") as? Int)?.let {
-                    updateMessage("Scripting engine ready...")
-                    Thread.sleep(2000)
-                }
+                updateMessage("Preparing scripting engine...")
+                mediator.scriptEngine.eval("1")
                 return null
             } catch (e: Exception) {
                 return e

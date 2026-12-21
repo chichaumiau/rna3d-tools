@@ -1,3 +1,9 @@
+### RNArtist 1.1.3 desktop maintenance
+
+* Ignore early window resize callbacks until the drawing canvas is ready.
+* Show the main window as soon as the script engine finishes its warm-up.
+* Add a reproducible desktop replay covering editing, undo, save, reopen and SVG export.
+
 ### RNArtist 1.1.4
 * Fixed: a 2D drawing cannot be saved if the root folder of the current database is selected (the save button is disabled)
 * Fixed: the zoom area doesn't have the same shape than the canvas 2D anymore (was not so practical)
