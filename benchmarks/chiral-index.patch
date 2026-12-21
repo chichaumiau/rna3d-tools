@@ -1,0 +1,58 @@
+--- a/src/fr/unistra/ibmc/assemble2/io/computations/rnart/Nuclin.java
++++ b/src/fr/unistra/ibmc/assemble2/io/computations/rnart/Nuclin.java
+@@ -7,6 +7,8 @@
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ import java.nio.file.StandardCopyOption;
++import java.util.HashMap;
++import java.util.Map;
+ import java.util.StringTokenizer;
+ 
+ /**
+@@ -2398,6 +2400,10 @@
+                 Files.move(Path.of(chirls2bin), Path.of(chirlsbin), StandardCopyOption.REPLACE_EXISTING);
+                 inchirls2bin = new BufferedReader(new FileReader(chirlsbin));
+             }
++    }
++
++    private static long atomPairKey(int first, int second) {
++        return ((long) Math.min(first, second) << 32) | (Math.max(first, second) & 0xffffffffL);
+     }
+ 
+     void fcvt(int ip, int ig, int it, int is, int io, int nbg1, int ned1, int nbg2, int ned2, double qf1, int temp, String amod) throws Exception {
+@@ -2492,6 +2498,7 @@
+             }
+             inatomsdat.close();
+             indistbin = new BufferedReader(new FileReader(distbin));
++            Map<Long, Integer> chiralDistances = new HashMap<>();
+             int nip4 = 0;
+             while ((line = indistbin.readLine()) != null) {
+                 StringTokenizer tok = new StringTokenizer(line);
+@@ -2517,6 +2524,8 @@
+ 
+                 no[nip4 - 1] = na4;
+                 nt[nip4 - 1] = nb4;
++                // The legacy scan uses the earliest row in either direction.
++                chiralDistances.putIfAbsent(atomPairKey(na4, nb4), na4 <= nb4 ? nip4 : -nip4);
+             }
+             indistbin.close();
+             inplansbin = new BufferedReader(new FileReader(plansbin));
+@@ -2566,15 +2575,9 @@
+                     for (int ja = l; ja <= 4; ja++) {
+                         m++;
+                         iat2 = iatom4[ja - 1];
+-                        for (int j1 = 1; j1 <= nip4; j1++) {
+-                            if (no[j1 - 1] == iat1 && nt[j1 - 1] == iat2) {
+-                                idist4[m - 1] = j1;
+-                                break;
+-                            }
+-                            if (no[j1 - 1] == iat2 && nt[j1 - 1] == iat1) {
+-                                idist4[m - 1] = -j1;
+-                                break;
+-                            }
++                        Integer distanceIndex = chiralDistances.get(atomPairKey(iat1, iat2));
++                        if (distanceIndex != null) {
++                            idist4[m - 1] = iat1 <= iat2 ? distanceIndex : -distanceIndex;
+                         }
+                     }
+                 }

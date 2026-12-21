@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: Please cite the historical refinement method and the pinned Java upstream.
+title: NUCLIN standalone
+version: 0.1.0
+type: software
+authors:
+  - name: RNA3D campaign contributors
+references:
+  - type: article
+    title: Crystallographic refinement of yeast aspartic acid transfer RNA
+    authors:
+      - family-names: Westhof
+        given-names: Eric
+      - family-names: Dumas
+        given-names: Philippe
+      - family-names: Moras
+        given-names: Dino
+    year: 1985
+    doi: 10.1016/0022-2836(85)90048-8
+    url: https://pubmed.ncbi.nlm.nih.gov/3897553/
+  - type: software
+    title: Assemble2
+    authors:
+      - family-names: Jossinet
+        given-names: Fabrice
+    commit: 1e8840f8973d18168f1bd8fc1565313096119ecd
+    repository-code: https://github.com/fjossinet/assemble2

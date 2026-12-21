@@ -1,0 +1,15 @@
+[[workload]]
+name = "constraint-batch"
+run = ["sh", "benchmarks/run.sh"]
+warmup = 1
+timeout = "60s"
+
+[checks]
+build = ["sh", "benchmarks/build.sh"]
+test = ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-q"]
+
+[proof]
+runs = 11
+max_runs = 17
+min_gain = "3%"
+max_memory_growth = "15%"

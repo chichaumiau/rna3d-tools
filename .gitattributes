@@ -1,0 +1,5 @@
+# Preserve upstream fixed-width dictionary fields and patch context.
+dictionaries/dc/NUCLIN.DC whitespace=-blank-at-eol
+dictionaries/dc2/DRUG.DC whitespace=-blank-at-eol
+benchmarks/chiral-index.patch whitespace=-blank-at-eol
+src/fr/unistra/ibmc/assemble2/io/computations/rnart/NuclinDc.java whitespace=-blank-at-eof
