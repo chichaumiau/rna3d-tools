@@ -1,0 +1,14 @@
+{
+  "title": "1EHZ | Yeast tRNA backbone",
+  "chains": ["A"],
+  "anchor": "P",
+  "toward": [0.35, 0.6, 1],
+  "up": [0, 1, 0],
+  "width": 760,
+  "height": 540,
+  "segments": [
+    {"chain": "A", "start": 1, "end": 26, "color": "#1f635f"},
+    {"chain": "A", "start": 27, "end": 47, "color": "#9f481b"},
+    {"chain": "A", "start": 48, "end": 76, "color": "#405f92"}
+  ]
+}

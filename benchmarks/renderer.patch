@@ -1,0 +1,141 @@
+--- a/rna3d_drawna.py
++++ b/rna3d_drawna.py
+@@ -2,6 +2,7 @@
+ 
+ import argparse
+ from collections import defaultdict
++from functools import lru_cache
+ from hashlib import sha256
+ import json
+ import math
+@@ -123,8 +124,11 @@
+     model_numbers = set()
+     alternatives = set()
+     wanted = config["model"]
++    chains, allowed = config["chains"], config["allowed"]
++    anchor = config["anchor"]
++    anchor_names = ("C4'", "C4*") if anchor == "C4'" else (anchor,)
+     for n, line in enumerate(text.splitlines(), 1):
+-        kind = line[:6].strip()
++        kind = "ATOM" if line.startswith(("ATOM  ", "HETATM")) else line[:6].strip()
+         if kind == "MODEL":
+             if (not explicit and saw_coordinates) or (explicit and active is not None):
+                 raise ValueError(f"Unexpected MODEL at line {n}")
+@@ -149,13 +153,12 @@
+                 continue
+             if len(line) < 54:
+                 raise ValueError(f"Truncated coordinate record at line {n}")
++            if line[12:16].strip() not in anchor_names:
++                continue
+             chain = line[21].strip()
+             component = line[17:20].strip()
+-            if chain not in config["chains"] or component not in config["allowed"]:
++            if chain not in chains or component not in allowed:
+                 continue
+-            atom = line[12:16].strip().replace("*", "'")
+-            if atom != config["anchor"]:
+-                continue
+             residue = int(line[22:26])
+             insertion = line[26].strip()
+             key = (section, chain, residue, insertion)
+@@ -222,14 +225,13 @@
+     # even when a declared canvas is very large.
+     scale = min(scale, max(w, h))
+ 
+-    def screen(xyz):
+-        u, v, z = project(xyz, config)
+-        return (w * 0.5 + scale * (u - (lowx + highx) * 0.5),
+-                h * 0.5 - scale * (v - (lowy + highy) * 0.5), z)
++    center_x, center_y = (lowx + highx) * 0.5, (lowy + highy) * 0.5
++    mid_w, mid_h = w * 0.5, h * 0.5
+ 
+     points = []
+-    for a in anchors:
+-        points.append(dict(a, screen=screen(a["xyz"]), color=color_of(a, config)))
++    for a, (u, v, z) in zip(anchors, projected):
++        screen = (mid_w + scale * (u - center_x), mid_h - scale * (v - center_y), z)
++        points.append(dict(a, screen=screen, color=color_of(a, config)))
+     edges = []
+     breaks = []
+     for ai, bi in zip(range(len(points)), range(1, len(points))):
+@@ -237,9 +239,8 @@
+         if not follows(a, b, config["max_gap"]):
+             breaks.append([a["id"], b["id"]])
+             continue
+-        p, q = screen(a["xyz"]), screen(b["xyz"])
+-        edge = dict(source=a["id"], target=b["id"], start=p, end=q,
+-                    source_color=color_of(a, config), target_color=color_of(b, config))
++        edge = dict(source=a["id"], target=b["id"], start=a["screen"], end=b["screen"],
++                    source_color=a["color"], target_color=b["color"])
+         edges.append(edge)
+     starts = {e["source"] for e in edges}
+     for edge in edges:
+@@ -259,13 +260,11 @@
+     return "0" if label == "-0" else label
+ 
+ 
+-def line(edge, p, q, color, part):
+-    return (f'<line x1="{fmt(p[0])}" y1="{fmt(p[1])}" x2="{fmt(q[0])}" y2="{fmt(q[1])}"'
+-            f' stroke="{paint(color)}" data-source={quoteattr(safe_text(edge["source"]))}'
+-            f' data-target={quoteattr(safe_text(edge["target"]))} data-part="{part}"/>')
++def quoted(value):
++    return quoteattr(safe_text(value))
+ 
+ 
+-def arrow(edge, width):
++def arrow(edge, width, number, color_text, attribute):
+     p, q = edge["start"], edge["end"]
+     dx, dy = q[0] - p[0], q[1] - p[1]
+     length = math.hypot(dx, dy)
+@@ -276,19 +275,30 @@
+     aj = [x - width * 2.7 * dx, y - width * 2.7 * dy]
+     points = [(x, y), (aj[0] + width * dy, aj[1] - width * dx),
+               (aj[0] - width * dy, aj[1] + width * dx)]
+-    triangle = " ".join(f"{fmt(x)},{fmt(y)}" for x, y in points)
+-    return (f'<polygon points="{triangle}" fill="{paint(edge["target_color"])}"'
+-            f' data-direction={quoteattr(safe_text(edge["target"]))}/>')
++    triangle = " ".join(f"{number(x)},{number(y)}" for x, y in points)
++    return (f'<polygon points="{triangle}" fill="{color_text(edge["target_color"])}"'
++            f' data-direction={attribute(edge["target"])}/>')
+ 
+ 
+ def svg(scene):
+     w, h, stroke = scene["width"], scene["height"], scene["stroke_width"]
++    number = lru_cache(maxsize=8192)(fmt)
++    color_text = lru_cache(maxsize=512)(paint)
++    attribute = lru_cache(maxsize=4096)(quoted)
++    width, height = number(w), number(h)
++    radius = number(stroke * 0.62)
++
++    def line(edge, p, q, color, part):
++        return (f'<line x1="{number(p[0])}" y1="{number(p[1])}" x2="{number(q[0])}" y2="{number(q[1])}"'
++                f' stroke="{color_text(color)}" data-source={attribute(edge["source"])}'
++                f' data-target={attribute(edge["target"])} data-part="{part}"/>')
++
+     parts = [
+-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{fmt(w)}" height="{fmt(h)}"'
+-        f' viewBox="0 0 {fmt(w)} {fmt(h)}" role="img">',
++        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}"'
++        f' viewBox="0 0 {width} {height}" role="img">',
+         f'<title>{escape(safe_text(scene["title"]))}</title>',
+         '<rect width="100%" height="100%" fill="#fbf8ee"/>',
+-        f'<g stroke-width="{fmt(stroke)}" stroke-linecap="round">',
++        f'<g stroke-width="{number(stroke)}" stroke-linecap="round">',
+     ]
+     for edge in scene["edges"]:
+         a, b = edge["start"], edge["end"]
+@@ -302,11 +312,11 @@
+     parts.append("</g>")
+     for point in scene["points"]:
+         x, y, _ = point["screen"]
+-        parts.append(f'<circle cx="{fmt(x)}" cy="{fmt(y)}" r="{fmt(stroke * 0.62)}"'
+-                     f' fill="{paint(point["color"])}" data-residue={quoteattr(safe_text(point["id"]))}/>')
++        parts.append(f'<circle cx="{number(x)}" cy="{number(y)}" r="{radius}"'
++                     f' fill="{color_text(point["color"])}" data-residue={attribute(point["id"])}/>')
+     for edge in scene["edges"]:
+         if edge["terminal"]:
+-            marker = arrow(edge, stroke)
++            marker = arrow(edge, stroke, number, color_text, attribute)
+             if marker:
+                 parts.append(marker)
+     parts.append("</svg>")

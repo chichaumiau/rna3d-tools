@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rna3d-drawna"
+version = "0.1.0"
+description = "Reproducible orthographic schematics of deposited RNA backbones"
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+
+[project.scripts]
+rna3d-drawna = "rna3d_drawna:main"
+
+[tool.setuptools]
+py-modules = ["rna3d_drawna"]

@@ -1,0 +1,17 @@
+{
+  "title": "1S72 | Archaeal large ribosomal subunit",
+  "chains": ["0", "9"],
+  "anchor": "P",
+  "toward": [0.35, 0.6, 1],
+  "up": [0, 1, 0],
+  "width": 1200,
+  "height": 900,
+  "segments": [
+    {"chain": "0", "start": 1, "end": 575, "color": "#536551"},
+    {"chain": "0", "start": 576, "end": 1150, "color": "#9f481b"},
+    {"chain": "0", "start": 1151, "end": 1725, "color": "#405f92"},
+    {"chain": "0", "start": 1726, "end": 2300, "color": "#684b73"},
+    {"chain": "0", "start": 2301, "end": 3000, "color": "#3f6d73"},
+    {"chain": "9", "start": 1, "end": 150, "color": "#aa671a"}
+  ]
+}

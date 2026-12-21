@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "RNA3D DRAWNA"
+message: "Please cite the original DRAWNA publication."
+type: software
+version: 0.1.0
+license: MIT
+authors:
+  - name: "RNA3D contributors"
+preferred-citation:
+  type: article
+  title: "DRAWNA: a program for drawing schematic views of nucleic acids"
+  authors:
+    - family-names: Massire
+      given-names: C.
+    - family-names: Gaspin
+      given-names: C.
+    - family-names: Westhof
+      given-names: E.
+  journal: Journal of Molecular Graphics
+  volume: 12
+  issue: 3
+  year: 1994
+  doi: 10.1016/0263-7855(94)80088-x
