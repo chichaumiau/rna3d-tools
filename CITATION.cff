@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: Cite the original NUCLSQ study and the Assemble2 Java port when using this software.
+title: NUCLSQ command-line refinement
+type: software
+version: 0.1.0
+authors:
+  - name: RNA3D Contributors
+references:
+  - type: article
+    title: Original NUCLSQ refinement study
+    url: https://pubmed.ncbi.nlm.nih.gov/3897553/
+  - type: software
+    title: Assemble2 Java port
+    authors:
+      - family-names: Jossinet
+        given-names: Fabrice
+    repository-code: https://github.com/fjossinet/assemble2

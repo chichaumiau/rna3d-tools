@@ -57,7 +57,9 @@ public final class Main {
                 trace.append(cycle).append('\t').append(residual).append('\t').append(outliers).append('\n');
                 Files.move(scratch.resolve("LSQ.OUT"), scratch.resolve(String.format("cycle-%02d.OUT", cycle)));
                 new IncNuc(scratch + java.io.File.separator);
-                new MgrNuc(scratch + java.io.File.separator, solver);
+                if (cycle == cycles) {
+                    new MgrNuc(scratch + java.io.File.separator, solver);
+                }
             }
             Files.writeString(scratch.resolve("trace.tsv"), trace);
             Files.move(scratch, output, StandardCopyOption.ATOMIC_MOVE);
