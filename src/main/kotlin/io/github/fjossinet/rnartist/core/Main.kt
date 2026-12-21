@@ -94,13 +94,78 @@ class Jar() {
     ).parent.invariantSeparatorsPathString
 }
 
+
+private class DirectoryPlotOptions(private val args: Array<String>) {
+    private fun integerOption(flag: String): Double? =
+        if (flag in args) args[args.indexOf(flag) + 1].toDouble() else null
+
+    val noPNG get() = "--no-png" in args
+    val withSVG get() = "--with-svg" in args
+    private val pngWidth get() = integerOption("--png-width")
+    private val pngHeight get() = integerOption("--png-height")
+    private val svgWidth get() = integerOption("--svg-width")
+    private val svgHeight get() = integerOption("--svg-height")
+    private val minColor get() = if ("--min-color" in args) args[args.indexOf("--min-color") + 1] else "lightyellow"
+    private val maxColor get() = if ("--max-color" in args) args[args.indexOf("--max-color") + 1] else "firebrick"
+    private val minValue get() = integerOption("--min-value") ?: 0.0
+    private val maxValue get() = integerOption("--max-value") ?: 1.0
+
+    fun script(db: RNArtistDB, file: File, data: File?): File = db.getScriptForDataFile(
+        file, data, noPNG, pngWidth, pngHeight, withSVG, svgWidth, svgHeight,
+        minColor, minValue, maxColor, maxValue
+    )
+
+    fun renderDefault(file: File, out: File, data: File?, script: String):
+        Pair<List<SecondaryStructureDrawing>, RNArtistEl>? {
+        if (data != null || file.extension !in setOf("ct", "bpseq", "pdb", "vienna"))
+            return null
+        val input = file.invariantSeparatorsPath
+        val output = out.invariantSeparatorsPath
+        // Keep the interpreter's behavior for paths requiring Kotlin string escapes.
+        if (sequenceOf(input, output).any { value -> value.any { it < ' ' || it in "\\\"$" } })
+            return null
+        if (listOfNotNull(pngWidth, pngHeight, svgWidth, svgHeight).any { !it.isFinite() })
+            return null
+        // Only dispatch scripts that exactly match the built-in template.
+        if (script != getScriptContentForDataFile(
+                file, out, null, noPNG, pngWidth, pngHeight, withSVG, svgWidth, svgHeight,
+                minColor, minValue, maxColor, maxValue
+            )) return null
+
+        return rnartist {
+            ss {
+                when (file.extension) {
+                    "ct" -> ct { this.file = input }
+                    "bpseq" -> bpseq { this.file = input }
+                    "pdb" -> pdb { this.file = input }
+                    "vienna" -> vienna { this.file = input }
+                }
+            }
+            theme {
+                details { value = 4; step = 1 }
+                scheme { value = "Midnight Paradise"; step = 1 }
+                line { value = 2.5; step = 1 }
+            }
+            if (!noPNG) png {
+                path = output
+                width = pngWidth
+                height = pngHeight
+            }
+            if (withSVG) svg {
+                path = output
+                width = svgWidth
+                height = svgHeight
+            }
+        }
+    }
+}
+
 fun main(args: Array<String>) {
     if (args.isEmpty()) {
         println(usage)
         System.exit(-1)
     }
-    val manager = ScriptEngineManager()
-    val engine = manager.getEngineByExtension("kts")
+    val engine by lazy { ScriptEngineManager().getEngineByExtension("kts") }
     val options = args.filter { it.startsWith("-") }
     if (options.isEmpty()) {
         println("Run RNArtistCore script ${args.last()}")
@@ -297,6 +362,7 @@ fun main(args: Array<String>) {
                 }
             } else { //we create the DB
                 val db = RNArtistDB(args.get(args.indexOf("-d")+1))
+                val plotOptions = DirectoryPlotOptions(args)
                 //the database is indexed and the scripts for the data files are created now to be able to print the progress of the database construction
                 //otherwise all the 2Ds for each data dir will be generated at once during the evaluation of the script for the data dir
                 db.indexDatabase(true, true, args.contains("--no-png"),  args.contains("--with-svg"))
@@ -315,95 +381,23 @@ fun main(args: Array<String>) {
                         else if (!quantitativeDataFile!!.exists())
                             quantitativeDataFile = null
 
-                        var scriptDataFile = db.getScriptForDataFile(
-                            dataFile,
-                            quantitativeDataFile,
-                            args.contains("--no-png"),
-                            if (args.contains("--png-width"))
-                                args.get(args.indexOf("--png-width") + 1).toDouble()
-                            else
-                                null,
-                            if (args.contains("--png-height"))
-                                args.get(args.indexOf("--png-height") + 1).toDouble()
-                            else
-                                null,
-                            args.contains("--with-svg"),
-                            if (args.contains("--svg-width"))
-                                args.get(args.indexOf("--svg-width") + 1).toDouble()
-                            else
-                                null,
-                            if (args.contains("--svg-height"))
-                                args.get(args.indexOf("--svg-height") + 1).toDouble()
-                            else
-                                null,
-                            if (args.contains("--min-color"))
-                                args.get(args.indexOf("--min-color")+1)
-                            else
-                                "lightyellow",
-                            if (args.contains("--min-value"))
-                                args.get(args.indexOf("--min-value")+1).toDouble()
-                            else
-                                0.0,
-                            if (args.contains("--max-color"))
-                                args.get(args.indexOf("--max-color")+1)
-                            else
-                                "firebrick",
-                            if (args.contains("--max-value"))
-                                args.get(args.indexOf("--max-value")+1).toDouble()
-                            else
-                                1.0
-                        )
+                        var scriptDataFile = plotOptions.script(db, dataFile, quantitativeDataFile)
                         if (!args.contains("--no-png") && !db.getPreviewForDataFile(scriptDataFile).exists() || args.contains("--with-svg") && !db.getSVGForDataFile(scriptDataFile).exists()) {
                             //the user asked for something that doesn't exist for the current structural file. We need to run the script
                             if (scriptDataFile.exists())//if a script already exists, we delete it to be sure to have someting clean (we could have a script without the SVG export and the user asked now for one)
                                 scriptDataFile.delete()
 
-                            scriptDataFile = db.getScriptForDataFile(
-                                dataFile,
-                                quantitativeDataFile,
-                                args.contains("--no-png"),
-                                if (args.contains("--png-width"))
-                                    args.get(args.indexOf("--png-width") + 1).toDouble()
-                                else
-                                    null,
-                                if (args.contains("--png-height"))
-                                    args.get(args.indexOf("--png-height") + 1).toDouble()
-                                else
-                                    null,
-                                args.contains("--with-svg"),
-                                if (args.contains("--svg-width"))
-                                    args.get(args.indexOf("--svg-width") + 1).toDouble()
-                                else
-                                    null,
-                                if (args.contains("--svg-height"))
-                                    args.get(args.indexOf("--svg-height") + 1).toDouble()
-                                else
-                                    null,
-                                if (args.contains("--min-color"))
-                                    args.get(args.indexOf("--min-color")+1)
-                                else
-                                    "lightyellow",
-                                if (args.contains("--min-value"))
-                                    args.get(args.indexOf("--min-value")+1).toDouble()
-                                else
-                                    0.0,
-                                if (args.contains("--max-color"))
-                                    args.get(args.indexOf("--max-color")+1)
-                                else
-                                    "firebrick",
-                                if (args.contains("--max-value"))
-                                    args.get(args.indexOf("--max-value")+1).toDouble()
-                                else
-                                    1.0
-                            )
+                            scriptDataFile = plotOptions.script(db, dataFile, quantitativeDataFile)
                             println("Drawing 2D for ${scriptDataFile.name.split(".kts").first()}")
-                            (engine.eval(
-                                "import io.github.fjossinet.rnartist.core.*${System.getProperty("line.separator")}${
-                                    System.getProperty(
-                                        "line.separator"
-                                    )
-                                } ${FileReader(scriptDataFile).readText()}"
-                            ) as? Pair<List<SecondaryStructureDrawing>, RNArtistEl>)?.let {
+                            val script = scriptDataFile.readText()
+                            val compiled = plotOptions.renderDefault(
+                                dataFile, db.getDrawingsDirForDataDir(dataFile.parentFile), quantitativeDataFile, script
+                            )
+                            @Suppress("UNCHECKED_CAST")
+                            val result = compiled ?: (engine.eval(
+                                "import io.github.fjossinet.rnartist.core.*${System.lineSeparator()}${System.lineSeparator()} ${script}"
+                            ) as? Pair<List<SecondaryStructureDrawing>, RNArtistEl>)
+                            result?.let {
                                 //we overwrite the initial script without any layout with the best layout found and stored in the DSL elements tree
                                 scriptDataFile.writeText(it.second.dump("", StringBuffer()).toString())
                             }

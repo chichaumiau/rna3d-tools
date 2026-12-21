@@ -1,0 +1,15 @@
+[[workload]]
+name = "mixed-svg"
+run = ["python3", "benchmarks/render.py", "mixed"]
+warmup = 1
+timeout = "90s"
+
+[checks]
+build = ["python3", "benchmarks/render.py", "build"]
+test = ["python3", "benchmarks/render.py", "check"]
+
+[proof]
+runs = 10
+max_runs = 21
+min_gain = "3%"
+max_memory_growth = "15%"

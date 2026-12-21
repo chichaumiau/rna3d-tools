@@ -11,6 +11,9 @@ RNArtistCore can also be used as a library. It leverages the development of grap
 
 The largest part of this documentation explains the [syntax to write your own drawing script](#dsl). But first, how to install and run RNArtistCore? 
 
+For an offline SVG batch example, its exact-output tests and the performance
+comparison, see [Directory rendering](benchmarks/README.md).
+
 ## Prerequisites and installation
 
 You need to have java installed on your computer and executable in a terminal. Two options to install RNArtistCore on your computer:
