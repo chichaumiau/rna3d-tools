@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: Cite the original layout drawing paper when referring to print2D.
+title: RNA3D print2D
+version: 0.1.0
+type: software
+authors:
+  - name: RNA3D maintenance
+references:
+  - type: article
+    title: Automatic display of RNA secondary structures
+    authors:
+      - family-names: Muller
+        given-names: G.
+      - family-names: Gaspin
+        given-names: C.
+      - family-names: Etienne
+        given-names: A.
+      - family-names: Westhof
+        given-names: E.
+    year: 1993
+    url: https://pubmed.ncbi.nlm.nih.gov/7507400/

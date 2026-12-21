@@ -1,0 +1,36 @@
+name: B1c print2D vector output
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - run: python -B -m unittest discover -s tests -v
+      - name: Export both figure formats
+        working-directory: ${{ runner.temp }}
+        run: |
+          rna3d-print2d "$GITHUB_WORKSPACE/examples/small.json" example.ps
+          rna3d-print2d "$GITHUB_WORKSPACE/examples/small.json" example.svg
+          sha256sum example.ps example.svg || shasum -a 256 example.ps example.svg
+      - name: Interpret the PostScript
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ghostscript
+          gs -sDEVICE=nullpage -dBATCH -dNOPAUSE -dSAFER example.ps

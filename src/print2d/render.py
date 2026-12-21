@@ -19,18 +19,19 @@ def resolve(layout):
         raise ValueError("Invalid canvas or font size")
 
     nodes = []
-    ids = set()
+    by_id = {}
     for item in layout["residues"]:
         ident, label = item["id"], item["label"]
-        if not isinstance(ident, str) or not ident or ident in ids:
+        if not isinstance(ident, str) or not ident or ident in by_id:
             raise ValueError("Residue IDs must be unique nonempty strings")
         if not isinstance(label, str) or len(label) > 128 or any(not c.isprintable() for c in label):
             raise ValueError(f"Invalid label for {ident!r}")
-        ids.add(ident)
         x, y = number(item["x"], "x"), number(item["y"], "y")
         if not (0 <= x <= width and 0 <= y <= height):
             raise ValueError(f"Point outside the canvas at {ident!r}")
-        nodes.append((ident, label, x, y))
+        node = (ident, label, x, y)
+        by_id[ident] = node
+        nodes.append(node)
 
     connections = []
     seen_edges = set()
@@ -42,10 +43,10 @@ def resolve(layout):
             raise ValueError(f"Invalid kind for {ident!r}")
         seen_edges.add(ident)
         left, right = edge["source"], edge["target"]
-        if left not in ids or right not in ids:
+        if left not in by_id or right not in by_id:
             raise ValueError(f"Missing endpoint for {ident!r}")
-        a = next(node for node in nodes if node[0] == left)
-        b = next(node for node in nodes if node[0] == right)
+        a = by_id[left]
+        b = by_id[right]
         connections.append((ident, kind, bool(edge.get("pseudoknot", False)), a, b))
     return width, height, font, nodes, connections
 

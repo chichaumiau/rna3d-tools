@@ -17,3 +17,5 @@ uses the standard resident Helvetica font and ASCII labels.
 This is a reconstruction of the saved-layout print/export role described
 by Muller et al. (1993). It consumes the documented JSON layout rather
 than historical workstation files. [Original article](https://pubmed.ncbi.nlm.nih.gov/7507400/)
+
+[Reproduce the performance comparison](benchmarks/README.md)
