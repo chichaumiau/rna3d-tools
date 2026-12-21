@@ -1,0 +1,28 @@
+cff-version: "1.2.0"
+message: "Please cite the original BPViewer method when using this reimplementation."
+title: "BPViewer Local"
+authors:
+  - name: "RNA3D contributors"
+type: software
+version: "0.1.0"
+preferred-citation:
+  type: article
+  title: "Tools for the automatic identification and classification of RNA base pairs"
+  authors:
+    - family-names: "Yang"
+      given-names: "Huanwang"
+    - family-names: "Jossinet"
+      given-names: "Fabrice"
+    - family-names: "Leontis"
+      given-names: "Neocles"
+    - family-names: "Chen"
+      given-names: "Li"
+    - family-names: "Westbrook"
+      given-names: "John"
+    - family-names: "Berman"
+      given-names: "Helen"
+    - family-names: "Westhof"
+      given-names: "Eric"
+  journal: "Nucleic Acids Research"
+  year: 2003
+  doi: "10.1093/nar/gkg529"

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BPViewer</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/3Dmol.js" defer></script>
+  <script type="module" src="/viewer.mjs"></script>
+</head>
+<body>
+  <header class="title-bar">
+    <div>
+      <p class="kicker">Base-pair inspection</p>
+      <h1 id="title">BPViewer</h1>
+    </div>
+    <p id="source-count" class="instrument" role="status">Reading structure</p>
+  </header>
+  <main>
+    <section class="pair-panel" aria-labelledby="pair-title">
+      <div class="panel-head">
+        <h2 id="pair-title">Base pairs</h2>
+        <p id="pair-count" class="instrument"></p>
+      </div>
+      <label for="query">Search residue, family or source row</label>
+      <input id="query" type="search" placeholder="A:14 tWH RNAView">
+      <label for="filter">Compare sources</label>
+      <select id="filter">
+        <option value="all">All pair rows</option>
+        <option value="same_family">Same family</option>
+        <option value="other_family">Different families</option>
+        <option value="rnaview_only">RNAView only</option>
+        <option value="mcannotate_only">MC-Annotate only</option>
+        <option value="unclassified">Family unspecified</option>
+        <option value="unresolved">Unresolved coordinates</option>
+      </select>
+      <ol id="pairs" aria-label="Base-pair results"></ol>
+    </section>
+    <section class="structure-panel" aria-labelledby="structure-title">
+      <div class="panel-head">
+        <h2 id="structure-title">Coordinates</h2>
+        <div class="controls">
+          <label for="model-number">Model</label>
+          <select id="model-number" aria-label="Model number"></select>
+          <button id="fit" type="button">Fit structure</button>
+        </div>
+      </div>
+      <div class="render-shell">
+        <div id="viewer" aria-label="Interactive three-dimensional atom view"></div>
+        <p id="render-note" class="render-note">Drag to rotate. Scroll to zoom. Click an atom to select its residue.</p>
+      </div>
+      <div class="panel-head">
+        <h2>Selection</h2>
+        <button id="clear" type="button">Clear</button>
+      </div>
+      <p id="selection" class="instrument" aria-live="polite">No residues selected</p>
+      <div id="annotation" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer><span>BPViewer</span><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC168936/">Method and citation</a></footer>
+</body>
+</html>
