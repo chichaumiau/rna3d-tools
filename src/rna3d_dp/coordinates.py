@@ -1,9 +1,11 @@
 """Read fixed coordinates and preserve the residue and conformer identities."""
 
 from dataclasses import dataclass
+from math import isfinite
 from pathlib import Path
 
 from Bio import PDB
+from Bio.PDB.Polypeptide import is_nucleic
 
 from .profile import AtomPairs
 
@@ -38,9 +40,9 @@ def _read(path, ordinal):
     choices = {}
     for chain in models[index]:
         for residue in chain:
-            hetero, number, insertion = residue.id
+            _, number, insertion = residue.id
             name = residue.resname.strip()
-            if hetero != " " and name not in {"A", "C", "G", "U", "T", "1MA", "PSU"}:
+            if not is_nucleic(residue, standard=False):
                 continue
             if residue.is_disordered() == 2:
                 raise ValueError("Select an alternate residue identity before comparing")
@@ -57,8 +59,11 @@ def _read(path, ordinal):
                 if identifier in atoms:
                     raise ValueError(f"Duplicate atom identity at {key!r}: {identifier!r}")
                 atoms[identifier] = atom.coord
+                occupancy = atom.occupancy if atom.occupancy is not None else 1.0
+                if not isfinite(occupancy) or occupancy < 0 or not all(map(isfinite, atom.coord)):
+                    raise ValueError(f"Invalid coordinate or occupancy at {key!r}: {identifier!r}")
                 if label:
-                    weights[label] = weights.get(label, 0.0) + (atom.occupancy or 0.0)
+                    weights[label] = weights.get(label, 0.0) + occupancy
             selected = min(weights, key=lambda label: (-weights[label], label), default="")
             shared = {atom: xyz for (label, atom), xyz in atoms.items() if not label}
             shared.update({atom: xyz for (label, atom), xyz in atoms.items() if label == selected})
@@ -92,7 +97,14 @@ def _match_evaluation(model, reference, model_ordinal, reference_ordinal, explic
     )
 
     def translate(residue):
-        atoms = {_atom_name(a.name): a.xyz for a in residue.atoms if a.element not in {"H", "D"}}
+        atoms = {}
+        for a in residue.atoms:
+            if a.element in {"H", "D"}:
+                continue
+            name = _atom_name(a.name)
+            if name in atoms:
+                raise ValueError(f"Duplicate canonical atom name at {residue.key!r}: {name!r}")
+            atoms[name] = a.xyz
         return Residue(residue.key, residue.name, atoms, residue.conformer)
 
     return [(translate(a), translate(b)) for a, b in matches]
