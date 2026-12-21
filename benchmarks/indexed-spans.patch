@@ -1,0 +1,39 @@
+diff --git a/rna3d_manip.py b/rna3d_manip.py
+index f92e831..e55faac 100644
+--- a/rna3d_manip.py
++++ b/rna3d_manip.py
+@@ -101,17 +101,28 @@ class FragmentCollection:
+
+     def __init__(self, residues):
+         self.residues = tuple(residues)
++        spans = []
++        start = 0
++        for i, residue in enumerate(self.residues):
++            canonical = residue.name in BASES
++            if not canonical or (i > start and not follows(self.residues[i - 1], residue)):
++                if i > start:
++                    spans.append((start, "".join(r.name for r in self.residues[start:i])))
++                start = i + (not canonical)
++        if start < len(self.residues):
++            spans.append((start, "".join(r.name for r in self.residues[start:])))
++        self._spans = tuple(spans)
+
+     def find(self, sequence):
+         if not sequence or set(sequence) - BASES:
+             raise ValueError("Sequence must contain only A, C, G and U")
+         count = len(sequence)
+-        for start in range(len(self.residues) - count + 1):
+-            window = self.residues[start:start + count]
+-            if any(a.name != base for a, base in zip(window, sequence)):
+-                continue
+-            if all(follows(a, b) for a, b in zip(window, window[1:])):
+-                yield window
++        for start, bases in self._spans:
++            match = bases.find(sequence)
++            while match != -1:
++                offset = start + match
++                yield self.residues[offset:offset + count]
++                match = bases.find(sequence, match + 1)
+
+
+ def round_distance(value):

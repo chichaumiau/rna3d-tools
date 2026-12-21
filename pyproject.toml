@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rna3d-manip-replay"
+version = "0.1.0"
+description = "Fragment lookup and geometric replay on deposited RNA structures"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.scripts]
+rna3d-manip = "rna3d_manip:main"
+
+[tool.setuptools]
+py-modules = ["rna3d_manip"]

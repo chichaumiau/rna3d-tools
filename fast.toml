@@ -1,0 +1,7 @@
+[proof]
+runs = 11
+min_gain = "5%"
+max_memory_growth = "15%"
+
+[checks]
+test = ["python", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"]

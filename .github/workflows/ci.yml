@@ -1,0 +1,35 @@
+name: Verify MANIP deposited-fragment replay
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - run: python -B -m unittest discover -s tests -v
+      - shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          excerpt="$GITHUB_WORKSPACE/examples/1EHZ-excerpt.pdb"
+          rna3d-manip find "$excerpt" GCG
+          rna3d-manip replay "$excerpt" "$excerpt" GCG --first A 1 - --second A 1 -
+          rna3d-manip contacts "$excerpt" --first A 1 - --second A 72 - --atom N1 N3
+          rna3d-manip trace "$excerpt" --part A 1 - GC --part A 2 - CG --part A 3 - GG

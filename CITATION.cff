@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Cite Massire and Westhof for the original MANIP program."
+title: MANIP deposited-fragment replay
+type: software
+version: 0.1.0
+authors:
+  - name: RNA3D Westhof software campaign
+references:
+  - type: article
+    title: "MANIP: an interactive tool for modelling RNA"
+    authors:
+      - family-names: Massire
+        given-names: Christian
+      - family-names: Westhof
+        given-names: Eric
+    year: 1998
+    doi: 10.1016/S1093-3263(98)80004-1
+    journal: Journal of Molecular Graphics and Modelling
