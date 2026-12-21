@@ -151,6 +151,9 @@ public class Assemble extends Application implements SelectionTransmitter {
     }
 
     public static String getInstallPath() {
+        String installDirectory = System.getProperty("assemble2.home");
+        if (installDirectory != null)
+            return installDirectory;
         //the decode function to remove the %20 characters for spaces
         return java.net.URLDecoder.decode(Assemble.class.getProtectionDomain().getCodeSource().getLocation().getPath().split("assemble.jar")[0]);
     }
@@ -180,27 +183,32 @@ public class Assemble extends Application implements SelectionTransmitter {
 
     public Assemble(final fr.unistra.ibmc.assemble2.gui.SplashScreen splashScreen) {
         this.splashScreen = splashScreen;
-        if (new File(getUserDir(), "tmp").exists())
-            new javax.swing.SwingWorker() {
-                @Override
-                protected Object doInBackground() throws Exception {
-                    splashScreen.setMessage("Cleaning tmp directory");
-                    splashScreen.getProgressBar().setIndeterminate(true);
-                    IoUtils.clearDirectory(new File(getUserDir(), "tmp"));
-                    splashScreen.getProgressBar().setIndeterminate(false);
-                    splashScreen.setMessage("Cleaning done");
-                    try {
-                        splashScreen.setMessage("Load configuration");
-                        AssembleConfig.loadConfig();
-                        splashScreen.setMessage("Configuration done");
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                    splashScreen.setMessage("Assemble2 ready to start");
+        splashScreen.setMessage("Preparing Assemble2");
+        splashScreen.getProgressBar().setIndeterminate(true);
+        new javax.swing.SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                File tmp = new File(getUserDir(), "tmp");
+                if (!tmp.isDirectory() && !tmp.mkdirs())
+                    throw new IOException("Cannot create the Assemble2 temporary directory: " + tmp);
+                IoUtils.clearDirectory(tmp);
+                AssembleConfig.loadConfig();
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
                     Assemble.this.startup();
-                    return null;
+                } catch (Exception e) {
+                    splashScreen.dispose();
+                    e.printStackTrace();
+                    JOptionPane.showMessageDialog(null, "Assemble2 could not start: " + e.getMessage(),
+                            "Startup error", JOptionPane.ERROR_MESSAGE);
                 }
-            }.execute();
+            }
+        }.execute();
     }
 
     public JMenu getQualitativeColorMenu() {
@@ -1227,14 +1235,12 @@ public class Assemble extends Application implements SelectionTransmitter {
         ToolWindow toolWindow = mediator.getToolWindowManager().registerToolWindow("2D Folds", "2D Folds", null, p, ToolWindowAnchor.BOTTOM);
         DockedTypeDescriptor descriptor = (DockedTypeDescriptor) toolWindow.getTypeDescriptor(ToolWindowType.DOCKED);
         descriptor.setDockLength(300);
-        descriptor.setPreviewEnabled(false);
         ws.setToolWindow(toolWindow);
 
         mediator.getToolWindowManager().getContentManager().addContent("2DView", "2D Viewer", null, new JScrollPane(rna2dViewer));
         toolWindow = mediator.getToolWindowManager().registerToolWindow("Secondary Structure", "Secondary Structure", null, navigatorScrollPane, ToolWindowAnchor.LEFT);
         descriptor = (DockedTypeDescriptor) toolWindow.getTypeDescriptor(ToolWindowType.DOCKED);
         descriptor.setDockLength(200);
-        descriptor.setPreviewEnabled(false);
 
         CreateRNAMotifPanel rnamotifPanel = new CreateRNAMotifPanel();
         final JScrollPane rnaMotifPanelScrollPane = new JScrollPane(rnamotifPanel);
@@ -1242,13 +1248,11 @@ public class Assemble extends Application implements SelectionTransmitter {
         toolWindow = mediator.getToolWindowManager().registerToolWindow("Create RNA Motif", "Create RNA motif", null, rnaMotifPanelScrollPane, ToolWindowAnchor.RIGHT);
         descriptor = (DockedTypeDescriptor) toolWindow.getTypeDescriptor(ToolWindowType.DOCKED);
         descriptor.setDockLength(300);
-        descriptor.setPreviewEnabled(false);
 
         this.myRNAMotifsPanel = new MyRNAMotifsPanel();
         toolWindow = mediator.getToolWindowManager().registerToolWindow("My RNA Motifs", "My RNA Motifs", null, this.myRNAMotifsPanel, ToolWindowAnchor.BOTTOM);
         descriptor = (DockedTypeDescriptor) toolWindow.getTypeDescriptor(ToolWindowType.DOCKED);
         descriptor.setDockLength(200);
-        descriptor.setPreviewEnabled(false);
 
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
 
@@ -1257,7 +1261,6 @@ public class Assemble extends Application implements SelectionTransmitter {
         toolWindow = mediator.getToolWindowManager().registerToolWindow("3D Folds", "3D Folds", null, new JScrollPane(tertiaryFragmentsPanel), ToolWindowAnchor.RIGHT);
         descriptor = (DockedTypeDescriptor) toolWindow.getTypeDescriptor(ToolWindowType.DOCKED);
         descriptor.setDockLength(200);
-        descriptor.setPreviewEnabled(false);
         tertiaryFragmentsPanel.setToolWindow(toolWindow);
 
         AlignmentCanvas alignmentCanvas = new AlignmentCanvas(this.mediator, (int) screenSize.getWidth(), (int) screenSize.getHeight());
@@ -1267,21 +1270,18 @@ public class Assemble extends Application implements SelectionTransmitter {
         this.alignmentPanelWindow = mediator.getToolWindowManager().registerToolWindow("Structural Alignment", "Structural Alignment", null, alignmentPanel, ToolWindowAnchor.BOTTOM);
         descriptor = (DockedTypeDescriptor) toolWindow.getTypeDescriptor(ToolWindowType.DOCKED);
         descriptor.setDockLength(400);
-        descriptor.setPreviewEnabled(false);
 
         MoleculesList moleculesList = new MoleculesList(this.mediator);
         final JScrollPane moleculesListScrollPane = new JScrollPane(moleculesList);
         toolWindow = mediator.getToolWindowManager().registerToolWindow("Aligned RNAs", "Aligned RNAs", null, moleculesListScrollPane, ToolWindowAnchor.LEFT);
         descriptor = (DockedTypeDescriptor) toolWindow.getTypeDescriptor(ToolWindowType.DOCKED);
         descriptor.setDockLength(200);
-        descriptor.setPreviewEnabled(false);
 
         GenomicAnnotationsPanel genomicAnnotationsPanel = new GenomicAnnotationsPanel(this.mediator);
         final JScrollPane genomicAnnotationsPanelScrollPane = new JScrollPane(genomicAnnotationsPanel);
         this.genomicAnnotationsWindow = this.mongoDBPanelWindow = mediator.getToolWindowManager().registerToolWindow("Genomic Annotations", "Genomic Annotations", null, genomicAnnotationsPanelScrollPane, ToolWindowAnchor.LEFT);
         descriptor = (DockedTypeDescriptor) this.genomicAnnotationsWindow.getTypeDescriptor(ToolWindowType.DOCKED);
         descriptor.setDockLength(500);
-        descriptor.setPreviewEnabled(false);
 
         for (ToolWindow window : mediator.getToolWindowManager().getToolWindows())
             window.setAvailable(true);
@@ -1316,13 +1316,26 @@ public class Assemble extends Application implements SelectionTransmitter {
         timer.setRepeats(false);
         //timer.start();
 
-        if (!AssembleConfig.useLocalAlgorithms() && !isServerReachable())
-            JOptionPane.showMessageDialog(Assemble.this.window,
-                    "Cannot reach "+AssembleConfig.getCurrentServer(),
-                    "Server unreachable",
-                    JOptionPane.WARNING_MESSAGE);
-        else
-            openWebSocket();
+        if (!Boolean.getBoolean("assemble2.offline")) {
+            new javax.swing.SwingWorker<Boolean, Void>() {
+                @Override protected Boolean doInBackground() {
+                    return AssembleConfig.useLocalAlgorithms() || isServerReachable();
+                }
+
+                @Override protected void done() {
+                    try {
+                        if (get())
+                            openWebSocket();
+                        else
+                            JOptionPane.showMessageDialog(Assemble.this.window,
+                                    "Cannot reach " + AssembleConfig.getCurrentServer(),
+                                    "Server unreachable", JOptionPane.WARNING_MESSAGE);
+                    } catch (Exception error) {
+                        error.printStackTrace();
+                    }
+                }
+            }.execute();
+        }
     }
 
     public void openWebSocket() {
@@ -1543,6 +1556,22 @@ public class Assemble extends Application implements SelectionTransmitter {
                 }
             });
             load.add(item);
+
+            item = new JMenuItem("Open linked BPViewer");
+            item.addActionListener(action -> {
+                SecondaryStructure current = mediator.getSecondaryStructure();
+                if (current != null) {
+                    List<SecondaryStructure> layouts = currentAssembleProject == null ? Collections.emptyList()
+                            : currentAssembleProject.getSecondaryStructures();
+                    if (!layouts.contains(current))
+                        layouts = Collections.singletonList(current);
+                    mediator.openBpViewer(((JFrame)window).getTitle(), layouts);
+                }
+            });
+            this.add(item);
+            item = new JMenuItem("Disconnect linked BPViewer");
+            item.addActionListener(action -> mediator.disconnectBpViewer());
+            this.add(item);
 
             genomicAnnotations = new JMenu("Genomic Annotations...");
             genomicAnnotations.setIcon(new LoadIcon());
@@ -3716,8 +3745,8 @@ public class Assemble extends Application implements SelectionTransmitter {
             System.exit(0);
         }
         else {
-            AssembleConfig.loadConfig();
-            new fr.unistra.ibmc.assemble2.gui.SplashScreen(true);
+            SwingUtilities.invokeLater(() ->
+                    new Assemble(new fr.unistra.ibmc.assemble2.gui.SplashScreen(false)));
         }
     }
 
@@ -4701,7 +4730,6 @@ public class Assemble extends Application implements SelectionTransmitter {
                                 ToolWindow toolWindow = mediator.getToolWindowManager().registerToolWindow("MotifDetails","RNA Motif Details",RessourcesUtils.getIcon("16/images.png"), new RNAMotifDetail(new RNAMotif(new File(motifCategoryDir, motifName+".rnaml"),categoryName), button.getIcon()), ToolWindowAnchor.RIGHT);
                                 DockedTypeDescriptor descriptor = (DockedTypeDescriptor) toolWindow.getTypeDescriptor(ToolWindowType.DOCKED);
                                 descriptor.setDockLength(300);
-                                descriptor.setPreviewEnabled(false);
                                 toolWindow.setAvailable(true);
                                 toolWindow.aggregate();
                             } catch (Exception e1) {

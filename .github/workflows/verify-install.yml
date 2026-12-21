@@ -1,0 +1,39 @@
+name: Verify installation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  installed-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/checkout@v4
+        with:
+          repository: chichaumiau/rna3d-tools
+          ref: c5420d1592fd57640fcb5961263ffe2d1fe153c3
+          path: .a2-peer
+      - name: Supply a desktop display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xauth xvfb
+      - name: Build and install
+        run: python3 tools/install.py "$RUNNER_TEMP/assemble2-installed"
+      - name: Prepare the pinned local viewer
+        run: |
+          npm ci --prefix .a2-peer --ignore-scripts
+          npm ci --prefix "$RUNNER_TEMP/assemble2-installed/viewer" --ignore-scripts
+          node "$RUNNER_TEMP/assemble2-installed/viewer/node_modules/playwright-core/cli.js" install --with-deps chromium
+      - name: Exercise the installed app
+        run: >
+          xvfb-run -a python3 -B tools/tests/check.py "$RUNNER_TEMP/assemble2-installed"
+          --desktop --bpviewer "$GITHUB_WORKSPACE/.a2-peer/bin/bpviewer.mjs"

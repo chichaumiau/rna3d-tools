@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the original Assemble work when using this software."
+title: "Assemble2"
+authors:
+  - family-names: "Jossinet"
+    given-names: "Fabrice"
+type: software
+repository-code: "https://github.com/fjossinet/assemble2"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Assemble: an interactive graphical tool to analyze and build RNA architectures at the 2D and 3D levels"
+  authors:
+    - family-names: "Jossinet"
+      given-names: "Fabrice"
+    - family-names: "Ludwig"
+      given-names: "Thibault"
+    - family-names: "Westhof"
+      given-names: "Eric"
+  journal: "Bioinformatics"
+  year: 2010
+  doi: "10.1093/bioinformatics/btq321"

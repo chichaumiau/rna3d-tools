@@ -14,6 +14,7 @@ import java.awt.*;
 import java.io.*;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.net.URLConnection;
 import java.util.prefs.BackingStoreException;
 import java.util.List;
 import java.util.ArrayList;
@@ -85,8 +86,9 @@ public class AssembleConfig {
             } catch (IOException e) {
                 e.printStackTrace();
             }
-            loadServersFromGithub();
         }
+        if (!Boolean.getBoolean("assemble2.offline"))
+            loadServersFromGithub();
     }
 
     public static void saveUserColors() {
@@ -154,17 +156,17 @@ public class AssembleConfig {
     private static void loadServersFromGithub() {
 
         try {
-            URL url = null;
-            url = new URL("https://raw.githubusercontent.com/fjossinet/RNA-Science-Toolbox/master/servers.txt");
-            BufferedReader in = new BufferedReader(
-                    new InputStreamReader(url.openStream()));
-
-            String inputLine;
-            while ((inputLine = in.readLine()) != null) {
-                availableServers.add("http://"+inputLine);
+            URL url = new URL("https://raw.githubusercontent.com/fjossinet/RNA-Science-Toolbox/master/servers.txt");
+            URLConnection connection = url.openConnection();
+            connection.setConnectTimeout(2000);
+            connection.setReadTimeout(2000);
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+                String inputLine;
+                while ((inputLine = in.readLine()) != null) {
+                    availableServers.add("http://" + inputLine);
+                }
             }
             availableServers.add("http://localhost:8080");
-            in.close();
 
         } catch (MalformedURLException e) {
             e.printStackTrace();
@@ -192,9 +194,8 @@ public class AssembleConfig {
         Element e = document.getRootElement().getChild("current-server");
         if (e == null) {
             e = new Element("current-server");
-            e.setText(availableServers.get(0));
+            e.setText(availableServers.isEmpty() ? "http://localhost:8080" : availableServers.get(0));
             document.getRootElement().addContent(e);
-            setCurrentServer(availableServers.get(0));
         }
         return e.getTextTrim();
     }

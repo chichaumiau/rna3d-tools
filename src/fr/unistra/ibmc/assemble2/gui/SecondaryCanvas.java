@@ -16,6 +16,8 @@ import org.apache.commons.lang3.tuple.MutablePair;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.awt.event.MouseWheelListener;
@@ -25,6 +27,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -60,6 +63,27 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
     private java.awt.geom.Point2D pickingCenter;
     private Point2D centerOfRotationForSelection;
     private Residue residueOver;
+    private static final int LAYOUT_HISTORY_LIMIT = 10;
+    private final ArrayDeque<LayoutSnapshot> layoutHistory = new ArrayDeque<>();
+    private LayoutSnapshot priorGesture;
+
+    private static final class LayoutSnapshot {
+        final List<Residue> residues;
+        final List<Point2D> coordinates = new ArrayList<>();
+
+        LayoutSnapshot(SecondaryStructure structure) {
+            residues = new ArrayList<>(structure.getResidues());
+            for (Residue residue : residues)
+                coordinates.add(residue.getRealCoordinates());
+        }
+
+        boolean changed() {
+            for (int i = 0; i < residues.size(); i++)
+                if (!coordinates.get(i).equals(residues.get(i).getRealCoordinates()))
+                    return true;
+            return false;
+        }
+    }
 
     public SecondaryCanvas(final Mediator mediator) {
         this.mediator = mediator;
@@ -68,6 +92,14 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
         this.addMouseWheelListener(this);
         this.addMouseMotionListener(this);
         this.setBackground(java.awt.Color.white);
+        KeyStroke undo = KeyStroke.getKeyStroke(KeyEvent.VK_Z,
+                Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx());
+        getInputMap(WHEN_FOCUSED).put(undo, "undo-layout");
+        getActionMap().put("undo-layout", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent action) {
+                undoLayoutEdit();
+            }
+        });
         this.mediator.setSecondaryCanvas(this);
         this.buttons = new ArrayList<Button>();
         this.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
@@ -961,6 +993,7 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
     }
 
     public void mousePressed(final MouseEvent e) {
+        priorGesture = null;
         //translation
         if ((e.getModifiers() & MouseEvent.BUTTON3_MASK) != 0) {
             translateX = e.getX();
@@ -969,7 +1002,7 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
         //rotation
         else if ((e.getModifiers() & MouseEvent.BUTTON1_MASK) != 0) {
             //rotation of the selection only
-            if (e.isAltDown() || e.isControlDown()) {
+            if ((e.isAltDown() || e.isControlDown()) && gc != null && !getSelectedResidues().isEmpty()) {
                 this.pickingCenter = new java.awt.geom.Point2D.Double(e.getPoint().getX(), e.getPoint().getY());
                 double centerX = 0, centerY = 0;
                 List<Residue> residues = this.getSelectedResidues();
@@ -985,6 +1018,9 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
     }
 
     public void mouseReleased(final MouseEvent e) {
+        rememberLayout(priorGesture);
+        priorGesture = null;
+        pickingCenter = null;
         //translation
         if ((e.getModifiers() & MouseEvent.BUTTON3_MASK) != 0) {
             translateX = 0;
@@ -993,12 +1029,16 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
     }
 
     public void mouseDragged(final MouseEvent e) {
+        if (gc == null || secondaryStructure == null)
+            return;
         //translation
         if ((e.getModifiers() & MouseEvent.BUTTON3_MASK) != 0) {
             //translation of the selection only
             if (e.isAltDown() || e.isControlDown()) {
                 this.updateGravityPoint();
                 if (getGravityPoint() !=null) {
+                    if (priorGesture == null)
+                        priorGesture = new LayoutSnapshot(secondaryStructure);
                     final double trX = e.getX() - this.getGravityPoint().getX();
                     final double trY = e.getY() - this.getGravityPoint().getY();
                     this.translateSelection(trX, trY);
@@ -1016,9 +1056,40 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
         //rotation
         else if ((e.getModifiers() & MouseEvent.BUTTON1_MASK) != 0) {
             //rotation of the selection only
-            if (e.isAltDown() || e.isControlDown())
+            if ((e.isAltDown() || e.isControlDown()) && pickingCenter != null) {
+                if (priorGesture == null)
+                    priorGesture = new LayoutSnapshot(secondaryStructure);
                 this.rotateSelection(e.isShiftDown() ? 5.0 : (e.getX() - this.pickingCenter.getX() + e.getY() - this.pickingCenter.getY()) / 10, this.centerOfRotationForSelection);
+            }
         }
+    }
+
+    private void rememberLayout(LayoutSnapshot snapshot) {
+        if (snapshot != null && snapshot.changed()) {
+            if (layoutHistory.size() == LAYOUT_HISTORY_LIMIT)
+                layoutHistory.removeFirst();
+            layoutHistory.addLast(snapshot);
+        }
+    }
+
+    private void resetLayoutHistory() {
+        priorGesture = null;
+        layoutHistory.clear();
+    }
+
+    private void undoLayoutEdit() {
+        if (secondaryStructure == null || layoutHistory.isEmpty())
+            return;
+        LayoutSnapshot snapshot = layoutHistory.removeLast();
+        // A structural edit can replace or reorder residues in the same canvas.
+        if (!snapshot.residues.equals(secondaryStructure.getResidues())) {
+            resetLayoutHistory();
+            return;
+        }
+        for (int i = 0; i < snapshot.residues.size(); i++)
+            snapshot.residues.get(i).setRealCoordinates(snapshot.coordinates.get(i));
+        updateGravityPoint();
+        repaint();
     }
 
     public void mouseMoved(final MouseEvent e) {
@@ -1108,6 +1179,7 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
         if (residue != null && !this.selectedResidues.contains(residue)) {
             this.selectedResidues.add(residue);
             residue.isSelected(true);
+            mediator.bpViewerSelectionChanged();
         }
     }
 
@@ -1136,6 +1208,7 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
         this.selectedJunction = null;
         this.selectedBaseBaseInteraction = null;
         this.selectedSingleStrand = null;
+        mediator.bpViewerSelectionChanged();
         this.repaint();
     }
 
@@ -1242,6 +1315,7 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
     }
 
     public void clear() {
+        resetLayoutHistory();
         this.secondaryStructure = null;
         this.repaint();
     }
@@ -1251,6 +1325,7 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
      * @param ss
      */
     public void setSecondaryStructure(SecondaryStructure ss) {
+        resetLayoutHistory();
         this.clearSelection();
         double viewX = -1, viewY = -1, zoom = -1;
         if (this.gc != null) {
@@ -1294,6 +1369,7 @@ public class SecondaryCanvas extends JPanel implements CanvasInterface, MouseWhe
     }
 
     public void closeSession() {
+        resetLayoutHistory();
         this.secondaryStructure = null;
         this.gc = null;
         this.repaint();

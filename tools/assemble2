@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+installed=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
+offline=false
+while [ "$#" -gt 0 ]; do
+    if [ "$1" = "--offline" ]; then
+        offline=true
+        shift
+    else
+        printf '%s\n' 'Usage: assemble2 [--offline]' >&2
+        exit 2
+    fi
+done
+java=java
+if [ -n "${JAVA_HOME:-}" ]; then
+    java="$JAVA_HOME/bin/java"
+fi
+if [ -n "${ASSEMBLE2_BPVIEWER:-}" ]; then
+    set -- "-Dassemble2.bpviewer=$ASSEMBLE2_BPVIEWER" "-Dassemble2.bpviewer.peer=$installed/viewer/peer.mjs"
+fi
+exec "$java" "$@" -Dassemble2.home="$installed" -Dassemble2.offline="$offline" \
+    -cp "$installed/classes:$installed/lib/*" fr.unistra.ibmc.assemble2.Assemble

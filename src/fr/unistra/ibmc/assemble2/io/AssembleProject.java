@@ -14,6 +14,7 @@ import org.jdom.output.XMLOutputter;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.util.*;
 
 public class AssembleProject {
@@ -26,6 +27,7 @@ public class AssembleProject {
     private File location;
     private File chimeraSession;
     private Mediator mediator;
+    private SAXBuilder rnamlParser;
 
     public AssembleProject(Mediator mediator, File location) {
         this.location = location;
@@ -377,12 +379,23 @@ public class AssembleProject {
             this.secondaryStructureAlreadyLoaded = new HashMap<String, SecondaryStructure>();
         if (this.structuralAlignmentAlreadyLoaded == null)
             this.structuralAlignmentAlreadyLoaded = new HashMap<String, StructuralAlignment>();
-        SAXBuilder builder = new SAXBuilder(false);
-        builder.setValidation(false);
-        builder.setFeature("http://xml.org/sax/features/validation", false);
-        builder.setFeature("http://apache.org/xml/features/nonvalidating/load-dtd-grammar", false);
-        builder.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-        Document document = builder.build(rnamlFile);
+        // Each project loads its files in sequence. Reuse the configured XML reader
+        // between documents, including when traversal loads a referenced file.
+        if (rnamlParser == null) {
+            rnamlParser = new SAXBuilder(false);
+            rnamlParser.setValidation(false);
+            rnamlParser.setFeature("http://xml.org/sax/features/validation", false);
+            rnamlParser.setFeature("http://apache.org/xml/features/nonvalidating/load-dtd-grammar", false);
+            rnamlParser.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        }
+        Document document;
+        try {
+            document = rnamlParser.build(rnamlFile);
+        } catch (IOException | org.jdom.JDOMException error) {
+            // A fresh reader also handles a retry after malformed input.
+            rnamlParser = null;
+            throw error;
+        }
         Element root = document.getRootElement();
         this.traverseJDOMElement(rnamlFile, root);
     }
@@ -446,6 +459,10 @@ public class AssembleProject {
                                 else //then the value of the base-id is considered as the absolute position (as it was the case before the 1.0 version).
                                     r = ts.addResidue3D(Integer.parseInt(id));
                             }
+                            if (r == null)
+                                throw new IOException("Unsupported coordinate residue at position " + base.getAttributeValue("position"));
+                            if (id != null && !id.isEmpty())
+                                r.setLabel(id);
                             for (Object e : base.getChildren("atom")) {
                                 Element atom = (Element) e;
                                 r.setAtomCoordinates(atom.getAttributeValue("type"), Float.parseFloat(atom.getAttributeValue("x")), Float.parseFloat(atom.getAttributeValue("y")), Float.parseFloat(atom.getAttributeValue("z")));

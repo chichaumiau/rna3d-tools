@@ -1,0 +1,19 @@
+# Target, SHA-256, Maven path
+mac-aarch64 e577b54ec9be8760d101f000e3daeb6a7f95448504606c08d934b3a3612b4a55 org/openjfx/javafx-base/17.0.15/javafx-base-17.0.15-mac-aarch64.jar
+mac-aarch64 db2f294d302ed155a6859e1c2b64489a2315e6bc9da3c3de635ec6cb293005e2 org/openjfx/javafx-controls/17.0.15/javafx-controls-17.0.15-mac-aarch64.jar
+mac-aarch64 eaed84072e132f2f634bbc3b5e5f9f2c54b37f921717fbd79aa87b4c60c90a91 org/openjfx/javafx-fxml/17.0.15/javafx-fxml-17.0.15-mac-aarch64.jar
+mac-aarch64 43201e8f75d3acb58385deb15510a4d0d58917d97d4e25f17f26f3c4e4e508ba org/openjfx/javafx-graphics/17.0.15/javafx-graphics-17.0.15-mac-aarch64.jar
+mac-aarch64 61a60b37fb3ddb4f79023231435efee88268cd4b7a6e51426a05fcb2954c8190 org/openjfx/javafx-media/17.0.15/javafx-media-17.0.15-mac-aarch64.jar
+mac-aarch64 e4aed7d27413b1541773e49b11bad0e591b372e4106ee8c3729167e697536ed5 org/openjfx/javafx-swing/17.0.15/javafx-swing-17.0.15-mac-aarch64.jar
+mac-aarch64 b89f6150e93ad1d1c52e43bfa74843bf05acfb2451a0c59448c9b8839c34d8b5 org/openjfx/javafx-web/17.0.15/javafx-web-17.0.15-mac-aarch64.jar
+linux 1cdbbdc14e58b6efa4e9a5fee5e04b37f0b020a41bf39dd2148971a08a662d2d org/openjfx/javafx-base/17.0.15/javafx-base-17.0.15-linux.jar
+linux 243b66a9d4b2ec82153e90ee24abc814eb47e07a852e82309e79f1afa78ec385 org/openjfx/javafx-controls/17.0.15/javafx-controls-17.0.15-linux.jar
+linux d7d6ffc5c5cc17e7b5fff763c141e234d7a762f8c5a21876d39850c8449bc46e org/openjfx/javafx-fxml/17.0.15/javafx-fxml-17.0.15-linux.jar
+linux 72ad6c519c0153668dad488f67ad8419e465b6af5c1f6443321c2bf0648a1e0d org/openjfx/javafx-graphics/17.0.15/javafx-graphics-17.0.15-linux.jar
+linux 29e9f7e6e52a376cb9fe376a3e182827bc380850ccba7d8dff432a6c03d8990d org/openjfx/javafx-media/17.0.15/javafx-media-17.0.15-linux.jar
+linux c2e4c9c641afaf44de85ff55eca9e19749724cd2cec4c582a3fe9967a5b119e4 org/openjfx/javafx-swing/17.0.15/javafx-swing-17.0.15-linux.jar
+linux b6181a73568dd8889438241ef287abcbefefefbd0e86e8e02f320fc1d09ff531 org/openjfx/javafx-web/17.0.15/javafx-web-17.0.15-linux.jar
+any 052e5ecc4724f311b112845b2a8f434e9af9334b44550dd4254247245713c01d io/github/sokybot/mydoggy/mydoggy-api/1.5.1/mydoggy-api-1.5.1.jar
+any 3b0d04adb42b62a3b89cf4c182683197c673639dddb34a2ccf21844de340762f io/github/sokybot/mydoggy/mydoggy-plaf/1.5.1/mydoggy-plaf-1.5.1.jar
+any cf177affebf30c659972f2afcc54f084c6228bfd82e1b32a9c7dfa12f0bdc02d io/github/sokybot/mydoggy/mydoggy-res/1.5.1/mydoggy-res-1.5.1.jar
+any 51d100f7f19e85bce8fd8fda551e433188174994f470d6e9f51c7f7b2227d9e3 com/intellij/forms_rt/7.0.3/forms_rt-7.0.3.jar
