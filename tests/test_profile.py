@@ -1,5 +1,6 @@
 import io
 import json
+from concurrent.futures import ThreadPoolExecutor
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ import numpy as np
 from Bio.SVDSuperimposer import SVDSuperimposer
 
 from rna3d_dp.cli import main, write_profile
+from rna3d_dp.coordinates import coordinate_pairs
 from rna3d_dp.profile import AtomPairs, rows
 
 
@@ -94,6 +96,34 @@ class ProfileTests(unittest.TestCase):
             self.assertEqual(result.read_bytes(), before)
             self.assertEqual(sorted(Path(folder).iterdir()), [result])
             self.assertEqual(main([str(fixture), str(fixture), "-o", str(fixture)]), 1)
+
+    def test_modified_nucleotide_and_insertion_are_preserved(self):
+        fixture = Path(__file__).resolve().parents[1] / "examples" / "anchors.pdb"
+        with tempfile.TemporaryDirectory() as folder:
+            modified = Path(folder) / "modified.pdb"
+            text = []
+            for line in fixture.read_text().splitlines():
+                if line.startswith("ATOM") and line[22:26].strip() == "2":
+                    line = "HETATM" + line[6:17] + "2MG" + line[20:26] + "A" + line[27:]
+                text.append(line)
+            modified.write_text("\n".join(text) + "\n")
+            paired, ids = coordinate_pairs(modified, modified)
+            self.assertEqual(len(paired), 2)
+            self.assertEqual(ids[1]["reference_base"], "2MG")
+            self.assertEqual(ids[1]["reference"], ("A", 2, "A"))
+
+    def test_repeated_parallel_reports_do_not_change(self):
+        a = self.tetrahedron
+        pairs = [AtomPairs(a, a), AtomPairs(a + [2, 0, 0], a)]
+
+        def evaluate(_):
+            stream = io.StringIO()
+            write_profile(stream, pairs, {}, full=True)
+            return stream.getvalue()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            reports = list(pool.map(evaluate, range(100)))
+        self.assertEqual(len(set(reports)), 1)
 
 
 if __name__ == "__main__":

@@ -40,22 +40,46 @@ def _fit(pair: AtomPairs):
 
 
 def rows(pairs: Sequence[AtomPairs]):
-    """Yield one row and the anchor RMSD, using null for undefined values."""
-    for anchor_index, anchor in enumerate(pairs):
-        transform = _fit(anchor)
-        if transform is None:
+    """Yield rows in input order, using a bounded block of fitted anchors."""
+    populated = [i for i, pair in enumerate(pairs) if len(pair.model)]
+    if not populated:
+        for _ in pairs:
             yield [None] * len(pairs), None
-            continue
-        center, rotation, target_center = transform
-        row = []
-        rmsd = None
-        for site_index, site in enumerate(pairs):
-            if not len(site.model):
-                row.append(None)
+        return
+    model = np.concatenate([pairs[i].model for i in populated])
+    reference = np.concatenate([pairs[i].reference for i in populated])
+    counts = np.asarray([len(pairs[i].model) for i in populated])
+    starts = np.r_[0, np.cumsum(counts[:-1])]
+    spans = dict(zip(populated, zip(starts, starts + counts)))
+
+    # Each transform touches all packed atoms. Limit the largest temporary
+    # arrays independently of the number of residues.
+    block = max(1, min(4, (1 * 1024 * 1024) // (80 * len(model))))
+    for begin in range(0, len(pairs), block):
+        end = min(begin + block, len(pairs))
+        transforms = []
+        indices = {}
+        for index in range(begin, end):
+            transform = _fit(pairs[index])
+            if transform is not None:
+                indices[index] = len(transforms)
+                transforms.append(transform)
+        if transforms:
+            centers, rotations, targets = map(np.stack, zip(*transforms))
+            delta = (model - centers[:, None, :]) @ rotations
+            delta += targets[:, None, :]
+            delta -= reference
+            distances = np.sqrt(np.sum(delta * delta, axis=-1))
+            means = np.add.reduceat(distances, starts, axis=1) / counts
+        for index in range(begin, end):
+            row = [None] * len(pairs)
+            if index not in indices:
+                yield row, None
                 continue
-            delta = (site.model - center) @ rotation + target_center - site.reference
-            distances = np.sqrt(np.sum(delta * delta, axis=1))
-            row.append(float(distances.mean()))
-            if site_index == anchor_index:
-                rmsd = float(np.sqrt(np.mean(distances * distances)))
-        yield row, rmsd
+            fitted = indices[index]
+            for site, mean in zip(populated, means[fitted]):
+                row[site] = float(mean)
+            start, stop = spans[index]
+            anchor_distances = distances[fitted, start:stop]
+            rmsd = float(np.sqrt(np.mean(anchor_distances * anchor_distances)))
+            yield row, rmsd
