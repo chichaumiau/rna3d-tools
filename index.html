@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rnadisplay</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="demo-data.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>rnadisplay</h1>
+        <p id="dataset">1EHZ <span>Yeast tRNA</span></p>
+      </div>
+      <label class="file-button">Open layout
+        <input type="file" id="open" accept=".json,application/json">
+      </label>
+    </header>
+    <div class="workspace">
+      <section class="sheet" aria-label="RNA drawing">
+        <div class="toolbar">
+          <div class="camera-controls" aria-label="Camera controls">
+            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+            <output id="zoom-value" aria-label="Zoom">100%</output>
+            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="fit">Fit</button>
+          </div>
+          <button type="button" id="refresh">Refresh</button>
+        </div>
+        <svg id="viewport" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group"
+             aria-label="RNA layout viewport"></svg>
+        <footer><span id="counts"></span><span>Drag to pan</span></footer>
+      </section>
+      <aside aria-label="Drawing controls">
+        <section>
+          <h2>Layers</h2>
+          <label><input type="checkbox" data-layer="backbone" checked><i class="swatch backbone"></i>Backbone</label>
+          <label><input type="checkbox" data-layer="pair" checked><i class="swatch pair"></i>Pairs</label>
+          <label><input type="checkbox" data-layer="stacking"><i class="swatch stacking"></i>Stacks</label>
+          <label><input type="checkbox" data-layer="other" checked><i class="swatch other"></i>Other contacts</label>
+          <label><input type="checkbox" data-layer="residue" checked><i class="swatch residue"></i>Residues</label>
+        </section>
+        <section>
+          <div class="details-title"><h2>Selection</h2><button type="button" id="clear" disabled>Clear</button></div>
+          <output id="selection" aria-live="polite">Select a residue</output>
+          <dl id="residue-detail" hidden>
+            <dt>Label</dt><dd id="label-value"></dd>
+            <dt>Chain</dt><dd id="chain-value"></dd>
+            <dt>Layout</dt><dd id="position-value"></dd>
+          </dl>
+        </section>
+      </aside>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

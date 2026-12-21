@@ -1,0 +1,20 @@
+name: B1b rnadisplay browser replay
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  browser:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm test

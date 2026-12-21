@@ -1,0 +1,12 @@
+--- a/viewer.js
++++ b/viewer.js
+@@ -160 +160,8 @@
+-  render();
++  const camera = svg.firstElementChild;
++  if (!camera) return;
++  // Navigation changes the camera only. Leave the actual residue and edge
++  // elements in place, including keyboard focus and layer visibility.
++  camera.setAttribute("transform", cameraTransform());
++  const zoomValue = document.querySelector("#zoom-value");
++  const text = Math.round(state.scale * 100) + "%";
++  if (zoomValue.textContent !== text) zoomValue.textContent = text;

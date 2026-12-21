@@ -1,0 +1,13 @@
+{
+  "name": "rna3d-rnadisplay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline viewer for fixed RNA layout documents",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/browser.mjs",
+    "bench": "node benchmarks/replay.mjs --timings"
+  },
+  "engines": {"node": ">=20"},
+  "devDependencies": {"playwright": "1.66.0"}
+}
