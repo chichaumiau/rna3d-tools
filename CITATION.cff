@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "RNA3D rnasearch"
+message: "Please cite Automatic display of RNA secondary structures."
+type: software
+version: 0.1.0
+license: MIT
+authors:
+  - name: "RNA3D contributors"
+preferred-citation:
+  type: article
+  title: "Automatic display of RNA secondary structures"
+  authors:
+    - family-names: Muller
+      given-names: G.
+    - family-names: Gaspin
+      given-names: Ch.
+    - family-names: Etienne
+      given-names: A.
+    - family-names: Westhof
+      given-names: E.
+  journal: "Computer Applications in the Biosciences"
+  year: 1993
+  volume: "9"
+  issue: "5"
+  start: "551"
+  end: "561"
+  doi: 10.1093/bioinformatics/9.5.551

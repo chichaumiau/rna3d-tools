@@ -1,0 +1,15 @@
+{
+  "canvas": {"width": 130, "height": 120, "font_size": 10, "margin": 8},
+  "residues": [
+    {"id": "A:1", "label": "A", "chain": "A", "x": 50, "y": 57},
+    {"id": "A:2", "label": "C", "chain": "A", "x": 35, "y": 80, "locked": true},
+    {"id": "A:3", "label": "G", "chain": "A", "x": 84, "y": 84, "locked": true},
+    {"id": "A:4", "label": "U", "chain": "A", "x": 80, "y": 35, "locked": true},
+    {"id": "B:1", "label": "U", "chain": "B", "x": 50, "y": 57, "locked": true}
+  ],
+  "edges": [
+    {"id": "pair-1", "source": "A:1", "target": "A:3", "kind": "pair", "family": "cWW"},
+    {"id": "pair-2", "source": "A:2", "target": "A:4", "kind": "pair", "pseudoknot": true,
+     "family": "tHS", "source_record": "drawing-only fixture"}
+  ]
+}

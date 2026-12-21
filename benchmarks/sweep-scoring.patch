@@ -1,0 +1,43 @@
+--- a/rna3d_rnasearch.py
++++ b/rna3d_rnasearch.py
+@@ -6 +5,0 @@
+-from itertools import combinations
+@@ -123,2 +122,14 @@
+-    return sum(labels_overlap(positions, sizes, a, b)
+-               for a, b in combinations(range(len(positions)), 2))
++    order = sorted(range(len(positions)), key=lambda i: positions[i][0])
++    widest = max((s[0] for s in sizes), default=0)
++    count = 0
++    for rank, a in enumerate(order):
++        x = positions[a][0]
++        # Conservative bound on horizontal distance, using the same center
++        # differences as the exact overlap test at touching boundaries.
++        cutoff = sizes[a][0] + widest
++        for j in range(rank + 1, len(order)):
++            b = order[j]
++            if positions[b][0] - x >= cutoff:
++                break
++            count += labels_overlap(positions, sizes, a, b)
++    return count
+@@ -148 +159,20 @@
+-    return sum(segments_cross(positions, a, b) for a, b in combinations(edges, 2))
++    bounds = []
++    for edge in edges:
++        a, b = (positions[i] for i in edge)
++        bounds.append((min(a[0], b[0]), max(a[0], b[0]), min(a[1], b[1]), max(a[1], b[1]), edge))
++    bounds.sort(key=lambda item: item[0])
++    active = []
++    count = 0
++    for item in bounds:
++        left, _, bottom, top, edge = item
++        retained = []
++        for previous in active:
++            _, right, ylo, yhi, other = previous
++            if right < left:
++                continue
++            retained.append(previous)
++            if yhi >= bottom and ylo <= top:
++                count += segments_cross(positions, edge, other)
++        retained.append(item)
++        active = retained
++    return count

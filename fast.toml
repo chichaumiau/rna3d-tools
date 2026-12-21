@@ -1,0 +1,14 @@
+[[workload]]
+name = "collision_layout"
+run = ["python", "-B", "benchmarks/workload.py"]
+warmup = 1
+timeout = "120s"
+
+[checks]
+test = ["python", "-B", "-m", "unittest", "discover", "-s", "tests", "-q"]
+
+[proof]
+runs = 11
+max_runs = 21
+min_gain = "3%"
+max_memory_growth = "15%"
