@@ -1,0 +1,15 @@
+{
+  "canvas": {"width": 200, "height": 100, "font_size": 12, "margin": 10},
+  "residues": [
+    {"id": "A:1", "label": "A", "x": 20, "y": 25},
+    {"id": "A:2", "label": "C", "x": 80, "y": 25},
+    {"id": "B:1", "label": "U", "x": 30, "y": 70},
+    {"id": "B:2", "label": "G", "x": 90, "y": 70}
+  ],
+  "edges": [
+    {"id": "A:1-2", "source": "A:1", "target": "A:2", "kind": "backbone"},
+    {"id": "B:1-2", "source": "B:1", "target": "B:2", "kind": "backbone"},
+    {"id": "p1", "source": "A:1", "target": "B:2", "kind": "pair"},
+    {"id": "p2", "source": "A:2", "target": "B:1", "kind": "pair", "pseudoknot": true}
+  ]
+}
