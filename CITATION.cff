@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: Cite this implementation and the original RNAMLview paper when using the editor.
+title: RNAMLview Local
+version: 0.1.0
+date-released: '2026-12-21'
+type: software
+license: MIT
+authors:
+  - name: RNAMLview Local contributors
+references:
+  - type: article
+    title: Tools for the automatic identification and classification of RNA base pairs
+    doi: 10.1093/nar/gkg529
+    journal: Nucleic Acids Research
+    year: 2003
+    authors:
+      - family-names: Yang
+        given-names: Huanwang
+      - family-names: Jossinet
+        given-names: Fabrice
+      - family-names: Leontis
+        given-names: Neocles
+      - family-names: Chen
+        given-names: Li
+      - family-names: Westbrook
+        given-names: John
+      - family-names: Berman
+        given-names: Helen
+      - family-names: Westhof
+        given-names: Eric

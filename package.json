@@ -1,0 +1,13 @@
+{
+  "name": "rnamlview-local",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Edit RNAView RNAML secondary structure drawings offline",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/browser.mjs && node tests/held-out.mjs",
+    "bench": "node benchmarks/replay.mjs"
+  },
+  "engines": {"node": ">=20"},
+  "devDependencies": {"playwright-core": "1.66.1"}
+}

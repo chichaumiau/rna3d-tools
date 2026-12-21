@@ -1,0 +1,14 @@
+[[workload]]
+name = "helix-drag"
+run = ["node", "benchmarks/replay.mjs"]
+warmup = 1
+timeout = "90s"
+
+[checks]
+test = ["npm", "test"]
+
+[proof]
+runs = 11
+max_runs = 21
+min_gain = "3%"
+max_memory_growth = "15%"

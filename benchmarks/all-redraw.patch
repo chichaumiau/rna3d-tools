@@ -1,0 +1,39 @@
+--- a/assets/drawing.js
++++ b/assets/drawing.js
+@@ -103,0 +104 @@
++    const edges = [];
+@@ -107 +108 @@
+-      residues.set(residue, {node, x: NaN, y: NaN, edges: [], labels: []});
++      residues.set(residue, node);
+@@ -115,2 +116 @@
+-      residues.get(edge.a).edges.push(nodes);
+-      if (edge.b !== edge.a) residues.get(edge.b).edges.push(nodes);
++      edges.push(nodes);
+@@ -123 +123 @@
+-      residues.get(residue).labels.push(node);
++      return [residue, node];
+@@ -125,4 +125,3 @@
+-    for (const [first, last] of ends.values()) {
+-      directionLabel(first, -6, "5′");
+-      directionLabel(last, 1, "3′");
+-    }
++    const labels = [...ends.values()].flatMap(([first, last]) => [
++      directionLabel(first, -6, "5′"), directionLabel(last, 1, "3′"),
++    ]);
+@@ -133,10 +132,3 @@
+-      const touched = new Set();
+-      for (const [residue, graphics] of residues) {
+-        if (graphics.x === residue.x && graphics.y === residue.y) continue;
+-        graphics.x = residue.x;
+-        graphics.y = residue.y;
+-        paintResidue(residue, graphics.node);
+-        for (const label of graphics.labels) paintResidue(residue, label);
+-        for (const edge of graphics.edges) touched.add(edge);
+-      }
+-      for (const edge of touched) paintEdge(edge);
++      for (const [residue, node] of residues) paintResidue(residue, node);
++      for (const edge of edges) paintEdge(edge);
++      for (const [residue, node] of labels) paintResidue(residue, node);
+@@ -156 +148 @@
+-      for (const [residue, {node}] of residues) {
++      for (const [residue, node] of residues) {
