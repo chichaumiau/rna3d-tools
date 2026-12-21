@@ -1,0 +1,14 @@
+[[workload]]
+name = "round_trip"
+run = ["python", "-B", "benchmarks/workload.py"]
+warmup = 2
+timeout = "90s"
+
+[checks]
+test = ["python", "-B", "-m", "unittest", "discover", "-s", "tests", "-q"]
+
+[proof]
+runs = 11
+max_runs = 21
+min_gain = "3%"
+max_memory_growth = "15%"

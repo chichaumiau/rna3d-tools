@@ -1,0 +1,23 @@
+name: A5 S2S mapping
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install .
+      - name: Test installed command and mapping
+        working-directory: ${{ runner.temp }}
+        run: |
+          rna3d-s2s --help
+          python -B -m unittest discover -s "$GITHUB_WORKSPACE/tests" -v

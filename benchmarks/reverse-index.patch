@@ -1,0 +1,22 @@
+--- a/rna3d_s2s.py
++++ b/rna3d_s2s.py
+@@ -252,6 +252,10 @@
+-        self._observed = tuple(
+-            (author_key(r["model"], r["auth_chain"], r["auth_seq_id"], r["insertion"]), row["column"])
+-            for row in self.columns if row["status"] == "observed" for r in (row["residue"],)
+-        )
+-        if len({key for key, _ in self._observed}) != len(self._observed):
+-            raise ValueError("Duplicate observed author key in report")
++        self._observed = {}
++        for row in self.columns:
++            if row["status"] != "observed":
++                continue
++            residue = row["residue"]
++            key = author_key(residue["model"], residue["auth_chain"],
++                             residue["auth_seq_id"], residue["insertion"])
++            if key in self._observed:
++                raise ValueError("Duplicate observed author key in report")
++            self._observed[key] = row["column"]
+@@ -266 +270 @@
+-        return next((i for candidate, i in self._observed if candidate == key), None)
++        return self._observed.get(key)

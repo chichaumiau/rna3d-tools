@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rna3d-s2s"
+version = "0.1.0"
+description = "Trace existing RNA alignment columns to deposited experimental residues"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["biopython>=1.86"]
+
+[project.scripts]
+rna3d-s2s = "rna3d_s2s:main"
+
+[tool.setuptools]
+py-modules = ["rna3d_s2s"]

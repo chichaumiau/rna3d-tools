@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "RNA3D S2S"
+message: "Please cite the original Sequence to Structure publication."
+type: software
+version: 0.1.0
+license: MIT
+authors:
+  - name: "RNA3D contributors"
+preferred-citation:
+  type: article
+  title: "Sequence to Structure (S2S): display, manipulate and interconnect RNA data from sequence to structure"
+  authors:
+    - family-names: Jossinet
+      given-names: Fabrice
+    - family-names: Westhof
+      given-names: Eric
+  journal: Bioinformatics
+  year: 2005
+  doi: 10.1093/bioinformatics/bti504
