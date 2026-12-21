@@ -1,0 +1,21 @@
+name: IDI installed package
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - run: python -B -m unittest -v
+      - working-directory: ${{ runner.temp }}
+        run: |
+          rna3d-idi compare "$GITHUB_WORKSPACE/examples/1ehz-selected.pdb" "$GITHUB_WORKSPACE/examples/1ehz-requests.json"
+          rna3d-idi lookup "$GITHUB_WORKSPACE/examples/stombaugh2009-table3-cww.tsv" "$GITHUB_WORKSPACE/examples/table3-requests.json" --table3-classes

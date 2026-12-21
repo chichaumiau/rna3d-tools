@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: Cite the original IDI paper when using these scores.
+title: RNA3D IsoDiscrepancy Index
+version: 0.1.0
+type: software
+authors:
+  - family-names: Miao
+    given-names: Zhichao
+preferred-citation:
+  type: article
+  title: Frequency and isostericity of RNA base pairs
+  authors:
+    - family-names: Stombaugh
+      given-names: Jesse
+    - family-names: Zirbel
+      given-names: Craig L.
+    - family-names: Westhof
+      given-names: Eric
+    - family-names: Leontis
+      given-names: Neocles B.
+  year: 2009
+  doi: 10.1093/nar/gkp011
+  journal: Nucleic Acids Research

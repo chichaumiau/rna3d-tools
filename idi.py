@@ -189,10 +189,18 @@ def residue_base(residues, address):
 
 
 def compare_observed(residues, requests):
+    geometries = {}
+
+    def geometry(first, second):
+        key = (first, second)
+        if key not in geometries:
+            geometries[key] = pair_geometry(residue_base(residues, first), residue_base(residues, second))
+        return geometries[key]
+
     results = []
     for left_first, left_second, right_first, right_second in requests:
-        left = pair_geometry(residue_base(residues, left_first), residue_base(residues, left_second))
-        right = pair_geometry(residue_base(residues, right_first), residue_base(residues, right_second))
+        left = geometry(left_first, left_second)
+        right = geometry(right_first, right_second)
         results.append(compare_pairs(left, right))
     return results
 
@@ -202,6 +210,18 @@ def lookup_references(stream, requests):
     return [matrix.lookup(*request) for request in requests]
 
 
+def table3_class(score):
+    if score is None:
+        return None
+    if score <= 2.0:
+        return "isosteric"
+    if score <= 3.3:
+        return "near-isosteric"
+    if score <= 5.0:
+        return "non-isosteric"
+    return "very-different"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -209,6 +229,7 @@ def main(argv=None):
     compare.add_argument("pdb", type=Path)
     lookup = sub.add_parser("lookup", help="Look up published scores without imputing missing values")
     lookup.add_argument("matrix", type=Path)
+    lookup.add_argument("--table3-classes", action="store_true", help="Include 2009 Table 3 score categories")
     for command in (compare, lookup):
         command.add_argument("requests", type=Path, help="A JSON array with one list per query")
     args = parser.parse_args(argv)
@@ -228,7 +249,10 @@ def main(argv=None):
                 values = lookup_references(stream, requests)
     except (OSError, ValueError) as error:
         parser.exit(1, f"rna3d-idi: {error}\n")
-    print(json.dumps({"units": "angstrom", "values": values}, allow_nan=False))
+    result = {"units": "angstrom", "values": values}
+    if args.command == "lookup" and args.table3_classes:
+        result["classes"] = [table3_class(value) for value in values]
+    print(json.dumps(result, allow_nan=False))
 
 
 if __name__ == "__main__":

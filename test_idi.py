@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from idi import (Base, ReferenceMatrix, compare_observed, compare_pairs, isodiscrepancy,
-                 lookup_references, pair_geometry, read_bases)
+                 lookup_references, pair_geometry, read_bases, table3_class)
 
 
 EXAMPLES = Path(__file__).resolve().parent / "examples"
@@ -80,8 +80,20 @@ class IsodiscrepancyTests(unittest.TestCase):
 
     def test_reference_files_keep_unobserved_pairs_missing(self):
         requests = json.loads((EXAMPLES / "table3-requests.json").read_text())
-        with (EXAMPLES / "table3-probes.tsv").open() as stream:
-            self.assertEqual(lookup_references(stream, requests), [0.21, 2.37, 3.02, None])
+        with (EXAMPLES / "stombaugh2009-table3-cww.tsv").open() as stream:
+            self.assertEqual(lookup_references(stream, requests), [0.21, 2.37, 3.02, 4.31])
+        with (EXAMPLES / "stombaugh2009-table3-cww.tsv").open() as stream:
+            matrix = ReferenceMatrix(stream)
+        self.assertEqual(matrix.lookup("cWW", "AA/cWw", "AA/cwW"), 4.52)
+        self.assertEqual(matrix.lookup("cWW", "AA/cwW", "AA/cWw"), 4.52)
+        self.assertEqual(matrix.lookup("cWW", "AG/cWW", "GA/cWW"), 0.33)
+        self.assertIsNone(matrix.lookup("tWW", "GC/cWW", "AU/cWW"))
+
+    def test_table_thresholds_include_exact_boundaries(self):
+        values = [None, 0, 2.0, 2.00001, 3.3, 3.30001, 5.0, 5.00001]
+        self.assertEqual([table3_class(x) for x in values],
+                         [None, "isosteric", "isosteric", "near-isosteric", "near-isosteric",
+                          "non-isosteric", "non-isosteric", "very-different"])
 
 
 if __name__ == "__main__":
