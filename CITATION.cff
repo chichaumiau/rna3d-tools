@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the RNA-Puzzles toolkit article when reporting use of rna-tools compatibility."
+title: "RNA3D PDB Batch"
+type: software
+version: 0.1.0
+license: GPL-3.0-only
+authors:
+  - name: "RNA3D maintenance project"
+preferred-citation:
+  type: article
+  title: "RNA-Puzzles toolkit: a computational resource of RNA 3D structure benchmark datasets, structure manipulation, and evaluation tools"
+  authors:
+    - given-names: Marcin
+      family-names: Magnus
+      orcid: "https://orcid.org/0000-0002-5232-2234"
+  doi: 10.1093/nar/gkz1108
+  url: "https://doi.org/10.1093/nar/gkz1108"

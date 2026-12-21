@@ -1,0 +1,29 @@
+--- a/rna3d_pdb_batch.py
++++ b/rna3d_pdb_batch.py
+@@ -113,2 +113,9 @@
+-    return [[row for row in rows if row.model == model and row.chain in chains]
+-            for model, chains in requests]
++    outputs = [[] for _ in requests]
++    by_chain = defaultdict(list)
++    for output, (model, chains) in zip(outputs, requests):
++        for chain in chains:
++            by_chain[model, chain].append(output)
++    for row in rows:
++        for output in by_chain.get((row.model, row.chain), ()):
++            output.append(row)
++    return outputs
+@@ -178,0 +186,9 @@
++    if normalizer is None:
++        mapping = []
++        for number, row in enumerate(selected, 1):
++            if row.atom_id is not None:
++                identity = pdb_identity(row.text)
++                mapping.append(dict(source_row=row.line, output_row=number, atom_id=row.atom_id,
++                                    before=identity, after=identity.copy()))
++        return mapping
++
+@@ -180,4 +195,0 @@
+-    if normalizer is None:
+-        return [dict(source_row=row.line, output_row=number, atom_id=row.atom_id,
+-                     before=pdb_identity(row.text), after=pdb_identity(row.text))
+-                for number, row in enumerate(selected, 1) if row.atom_id is not None]

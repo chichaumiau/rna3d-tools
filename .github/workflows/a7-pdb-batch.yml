@@ -1,0 +1,29 @@
+name: A7 PDB Batch
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-14]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install '.[cif]'
+      - name: Check the installed CLI and test suite
+        working-directory: ${{ runner.temp }}
+        run: |
+          rna3d-pdb-batch --help
+          python -B -m unittest discover -s "$GITHUB_WORKSPACE/tests" -v
+      - name: Run the public yeast tRNA example
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 3 --max-time 60 https://files.rcsb.org/download/1EHZ.pdb -o 1EHZ.pdb
+          rna3d-pdb-batch 1EHZ.pdb "$GITHUB_WORKSPACE/examples/trna.json" 1ehz-chain-a
+          python -c 'import json; m=json.load(open("1ehz-chain-a/manifest.json")); assert m["outputs"]["yeast_trna"]["atoms_written"] > 1000'
