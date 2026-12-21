@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link href="css/doc.css" rel="stylesheet">
+</head>
+<body>
+<header>
+    <nav>
+        <ul>
+            <li>
+                <a href="toc.html">Table of contents</a>
+            </li>
+            <li>
+                <a href="quickstart.html">Quickstart</a>
+            </li>
+            <li>
+                <a href="rnartist_gui.html">The graphical interface</a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main>
+    <section id="main">
+        <h2>The canvas 2D</h2>
+        <p>
+            The canvas 2D can be divided into:
+        </p>
+        <ul>
+            <li><a href="#drawing_surface">its drawing surface</a></li>
+            <li><a href="#toolbars">its toolbars</a></li>
+        </ul>
+        <figure>
+            <img src="images/canvas_panel.png"/>
+        </figure>
+        <h3><a name="drawing_surface">The drawing surface</a></h3>
+        <h4>Zoom/translate the structure</h4>
+        <p>
+            To translate the structure, keep the right-mouse button pressed and drag.
+            To zoom in/out you can:
+        </p>
+        <ul>
+            <li>either use the buttons of the navigation bar (see below)</li>
+            <li>or keep the left-mouse button pressed and drag. This will display a rectangle area with the same width/height ratio than the canvas 2D. This allows you to preview what you will get once the left-mouse button released.</li>
+        </ul>
+        <h4>Make a selection</h4>
+        <p>
+            You have two different ways to make a selection with RNArtist:
+        </p>
+        <ul>
+            <li>using <a href="#" onclick="return false;" id="all_selection_buttons"
+                         class="linkedToUI">these buttons</a> in the theme panel on the right</li>
+            <li>by clicking on the drawing surface</li>
+        </ul>
+        <p>
+            You can select any RNA objects with a left-click inside its bounds to add it to the current selection. Once a first element selected, you can:
+        </p>
+        <ul>
+            <li>either do successive left-click on the same element to extend the selection</li>
+            <li>or use the up/down arrow keys to extend/reduce the selection</li>
+        </ul>
+        <p>
+            To clear the selection, you can either double left-click on the blank surface or use <a href="#" onclick="return false;"
+                                                                                                    id="clear_selection_button"
+                                                                                                    class="linkedToUI">this button</a> in the theme panel on the right
+        </p>
+        <h4>The highlight of a selected RNA object</h4>
+        <p>
+            When several RNA objects are selected, changing the theme with <a href="right_theme_panel.html">the theme panel on the right</a> will target all of them at once.
+            But sometimes, you could need to:
+        </p>
+        <ul>
+            <li>target a single object while keeping the selection as it is</li>
+            <li>apply different theme parameters to each object in the selection.</li>
+        </ul>
+        <p>This is why RNArtist allows you to highlight an RNA object in the selection in order to make it the sole target of your choices. This is how it works:</p>
+        <ul>
+            <li>any RNA object selected is enclosed in a line</li>
+            <li>when you use <a href="#" onclick="return false;" id="selection_navigation_buttons" class="linkedToUI">these buttons</a>, you're highlighting one selected object after another one</li>
+            <li>when no object is highlighted, all the lines are colored differently and all the selected objects can be modified at once</li>
+            <li>if an object is highlighted, all the lines of the other selected objects are colored in light grey and only the highlighted object can be modified</li>
+        </ul>
+        <h3><a name="toolbars">The toolbars</a></h3>
+        <h4>The current drawing bar</h4>
+        <figure>
+            <img src="images/canvas_toolbar_1.png"/>
+        </figure>
+        <ul>
+            <li>use <a href="#" onclick="return false;" id="show_2d_folder" class="linkedToUI">this button</a> to go to the folder where the current drawing has been saved</li>
+            <li>use <a href="#" onclick="return false;" id="trash_2d" class="linkedToUI">this button</a> to delete the current drawing</li>
+        </ul>
+        <h4>The navigation bar</h4>
+        <figure>
+            <img src="images/canvas_toolbar_2.png"/>
+        </figure>
+        <ul>
+            <li>use <a href="#" onclick="return false;" id="zoom_in" class="linkedToUI">this button</a> to zoom in on the center of the current view</li>
+            <li>use <a href="#" onclick="return false;" id="zoom_out" class="linkedToUI">this button</a> to zoom out from the center of the current view
+            </li>
+            <li>using <a href="#" onclick="return false;" id="fit_structure" class="linkedToUI">this button</a>, RNArtist will compute the zoom level needed to fit the
+                full 2D into the bounds of the canvas 2D
+            </li>
+            <li>use <a href="#" onclick="return false;" id="center_on_former_selection" class="linkedToUI">this
+                button</a> highlights and centers the view on the former selected element
+            </li>
+            <li>use <a href="#" onclick="return false;" id="center_on_next_selection" class="linkedToUI">this button</a>
+                highlights and centers the view on the next selected element
+            </li>
+        </ul>
+        <h4>The undo/redo bar for theme</h4>
+        <figure>
+            <img src="images/canvas_toolbar_3.png"/>
+        </figure>
+
+        <h4>The undo/redo bar for layout</h4>
+        <figure>
+            <img src="images/canvas_toolbar_4.png"/>
+        </figure>
+        <p>
+
+        </p>
+        <h4>The save/export bar</h4>
+        <figure>
+            <img src="images/canvas_toolbar_5.png"/>
+        </figure>
+        <ul>
+            <li>use <a href="#" onclick="return false;" id="save_2d" class="linkedToUI">this button</a> to save your 2D. The current layout and theme
+                will become the new start in their corresponding undo/redo history. This button is enabled if you have a 2D displayed in the canvas and a folder from your database selected. The 2D will be saved in this folder.
+            </li>
+            <li>use <a href="#" onclick="return false;" id="apply_theme_to_all" class="linkedToUI">this button</a> to
+                apply the theme of the current 2D to all the other 2Ds displayed in the database explorer. Like the former button, this button is enabled if you have a 2D displayed in the canvas and a folder from your database selected.
+            </li>
+            <li>use <a href="#" onclick="return false;" id="export_2d_as_svg" class="linkedToUI">this button</a> to export
+                the current 2D in an SVG file. There is no need to have the 2D saved to be able to export it. So you can for example generate a 2D with the <a href="bracket_notation_panel.html">bracket notation panel</a>, change its layout and theme and then export it in an SVG file.
+            </li>
+        </ul>
+        <h4>The lateral panels bar</h4>
+        <figure>
+            <img src="images/canvas_toolbar_6.png"/>
+        </figure>
+        <p>
+            With these buttons you can display/hide the left, right and bottom panels to have more space for your 2D.
+        </p>
+    </section>
+</main>
+</body>

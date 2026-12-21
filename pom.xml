@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.github.fjossinet.rnartist</groupId>
+    <artifactId>rnartist</artifactId>
+    <version>1.1.3</version>
+
+    <name>RNArtist</name>
+    <url>https://github.com/fjossinet/RNArtist</url>
+
+    <developers>
+        <developer>
+            <id>fjossinet</id>
+            <name>Fabrice Jossinet</name>
+            <email>fjossinet@gmail.com</email>
+            <url>https://twitter.com/rnartist_app</url>
+        </developer>
+    </developers>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>http://www.opensource.org/licenses/mit-license.php</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <scm>
+        <connection>scm:git:https://github.com/fjossinet/RNArtist.git</connection>
+        <developerConnection>scm:git:ssh://fjossinet/RNArtist.git</developerConnection>
+        <url>https://github.com/fjossinet/RNArtist.git</url>
+        <tag>HEAD</tag>
+    </scm>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <java.version>20</java.version>
+        <javafx.version>20.0.2</javafx.version>
+
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+
+        <kotlin.version>1.9.0</kotlin.version>
+        <exec-maven-plugin.version>3.0.0</exec-maven-plugin.version>
+        <maven-compiler-plugin.version>3.8.1</maven-compiler-plugin.version>
+
+        <main.class>io.github.fjossinet.rnartist.RNArtist</main.class>
+        <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>ossrh</id>
+            <name>Sonatype OSS Maven Repository</name>
+            <url>https://oss.sonatype.org/content/groups/public</url>
+            <releases>
+                <enabled>false</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+
+    <dependencies>
+
+        <!-- openjfx -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-base</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-swing</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-web</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+
+        <!--controlsfx -->
+        <dependency>
+            <groupId>org.controlsfx</groupId>
+            <artifactId>controlsfx</artifactId>
+            <version>11.1.2</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-javafx</artifactId>
+            <version>12.3.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-metrizeicons-pack</artifactId>
+            <version>12.3.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-fontawesome5-pack</artifactId>
+            <version>12.3.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-boxicons-pack</artifactId>
+            <version>12.3.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jdesktop</groupId>
+            <artifactId>swing-worker</artifactId>
+            <version>1.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.fjossinet.rnartist</groupId>
+            <artifactId>rnartistcore</artifactId>
+            <version>0.4.2-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- kotlin compiler -->
+            <plugin>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-maven-plugin</artifactId>
+                <version>${kotlin.version}</version>
+                <executions>
+                    <execution>
+                        <id>compile</id>
+                        <goals>
+                            <goal>compile</goal>
+                        </goals>
+                        <configuration>
+                            <args>
+                                <arg>-Xuse-ir</arg>
+                            </args>
+                            <sourceDirs>
+                                <sourceDir>${project.basedir}/src/main/kotlin/</sourceDir>
+                            </sourceDirs>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                 <configuration>
+                    <release>${java.version}</release>
+                    <showDeprecation>true</showDeprecation>
+                    <showWarnings>true</showWarnings>
+                    <verbose>false</verbose>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.2.1</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <transformers>
+                                <transformer
+                                        implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer">
+                                </transformer>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <manifestEntries>
+                                        <Main-Class>${main.class}</Main-Class>
+                                    </manifestEntries>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!--<plugin>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.3.0</version>
+                <executions>
+                    <execution>
+                        <id>make-assembly</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                        <configuration>
+                            <archive>
+                                <manifest>
+                                    <mainClass>${main.class}</mainClass>
+                                </manifest>
+                            </archive>
+                            <descriptorRefs>
+                                <descriptorRef>jar-with-dependencies</descriptorRef>
+                            </descriptorRefs>
+
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>-->
+
+            <!--&lt;!&ndash;final jar in /target/distribution &ndash;&gt;
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.1.2</version>
+                <configuration>
+                    <outputDirectory>${project.build.directory}/RNArtist/lib</outputDirectory>
+                    <archive>
+                        <manifest>
+                            <addClasspath>true</addClasspath>
+                            <mainClass>${main.class}</mainClass>
+                            <useUniqueVersions>false</useUniqueVersions>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            &lt;!&ndash; copy of runtime dependencies &ndash;&gt;
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <phase>process-sources</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/RNArtist/lib</outputDirectory>
+                            <includeScope>runtime</includeScope>
+                            <excludeTransitive>false</excludeTransitive>
+                            <overWriteReleases>false</overWriteReleases>
+                            <overWriteSnapshots>false</overWriteSnapshots>
+                            <overWriteIfNewer>true</overWriteIfNewer>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            &lt;!&ndash; copy of additional files in /target/RNArtist  &ndash;&gt;
+            <plugin>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.0.0</version>
+                <executions>
+                    <execution>
+                        <id>copy</id>
+                        <phase>package</phase>
+                        <configuration>
+                            <target>
+                                <copy todir="${project.build.directory}/RNArtist/">
+                                    <fileset dir="${project.basedir}/RNArtist/"/>
+                                </copy>
+                                <chmod dir="${project.build.directory}/RNArtist" perm="ugo+rx" includes="*.sh"/>
+                                <chmod dir="${project.build.directory}/RNArtist" perm="ugo+rx" includes="*.command"/>
+                                <chmod dir="${project.build.directory}/RNArtist" perm="ugo+rx" includes="*.ps1"/>
+                            </target>
+                        </configuration>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            &lt;!&ndash; to package app &ndash;&gt;
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>package-osx</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>${java.home}/bin/jpackage</executable>
+                            <arguments>
+                                <argument>&#45;&#45;type</argument>
+                                <argument>dmg</argument>
+                                <argument>&#45;&#45;icon</argument>
+                                <argument>${project.basedir}/src/main/resources/io/github/fjossinet/rnartist/io/images/icon.icns</argument>
+                                <argument>&#45;&#45;name</argument>
+                                <argument>RNArtist</argument>
+                                <argument>&#45;&#45;main-jar</argument>
+                                <argument>rnartist-1.0.jar</argument>
+                                <argument>&#45;&#45;input</argument>
+                                <argument>${project.basedir}/target/RNArtist/lib/</argument>
+                                <argument>&#45;&#45;module-path</argument>
+                                <argument>${project.basedir}/target/RNArtist/lib/</argument>
+                                <argument>&#45;&#45;add-modules</argument>
+                                <argument>javafx.controls,javafx.swing</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>package-windows</id>
+                        &lt;!&ndash;will need the installation of the wix toolset (https://wixtoolset.org/)&ndash;&gt;
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>jpackage.exe</executable>
+                            <arguments>
+                                <argument>&#45;&#45;verbose</argument>
+                                <argument>&#45;&#45;type</argument>
+                                <argument>msi</argument>
+                                <argument>&#45;&#45;name</argument>
+                                <argument>RNArtist</argument>
+                                <argument>&#45;&#45;main-jar</argument>
+                                <argument>rnartist-1.0.jar</argument>
+                                <argument>&#45;&#45;input</argument>
+                                <argument>${project.basedir}/target/RNArtist/lib/</argument>
+                                <argument>&#45;&#45;module-path</argument>
+                                <argument>${project.basedir}/target/RNArtist/lib/</argument>
+                                <argument>&#45;&#45;add-modules</argument>
+                                <argument>javafx.controls,javafx.swing</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>package-linux</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>${java.home}/bin/jpackage</executable>
+                            <arguments>
+                                <argument>&#45;&#45;type</argument>
+                                <argument>deb</argument>
+                                <argument>&#45;&#45;icon</argument>
+                                <argument>${project.basedir}/src/main/resources/io/github/fjossinet/rnartist/io/images/icon.png</argument>
+                                <argument>&#45;&#45;name</argument>
+                                <argument>RNArtist</argument>
+                                <argument>&#45;&#45;main-jar</argument>
+                                <argument>rnartist-1.0.jar</argument>
+                                <argument>&#45;&#45;input</argument>
+                                <argument>${project.basedir}/target/RNArtist/lib/</argument>
+                                <argument>&#45;&#45;module-path</argument>
+                                <argument>${project.basedir}/target/RNArtist/lib/</argument>
+                                <argument>&#45;&#45;add-modules</argument>
+                                <argument>javafx.controls,javafx.swing</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            &lt;!&ndash; to run RNArtist &ndash;&gt;
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven-plugin.version}</version>
+                <configuration>
+                    <executable>java</executable>
+                    <arguments>
+                        <argument>-Xms500M</argument>
+                        <argument>-Xmx500M</argument>
+                        <argument>&#45;&#45;module-path</argument>
+                        <argument>${project.basedir}/target/RNArtist/lib</argument>
+                        <argument>&#45;&#45;add-modules=javafx.controls,javafx.swing</argument>
+                        <argument>-Dprism.lcdtext=false</argument> &lt;!&ndash;anti-aliasing to avoid to have scratched fonts&ndash;&gt;
+                        <argument>-jar</argument>
+                        <argument>${project.basedir}/target/RNArtist/lib/rnartist-1.0.jar</argument>
+                    </arguments>
+                </configuration>
+            </plugin>-->
+
+        </plugins>
+    </build>
+
+</project>

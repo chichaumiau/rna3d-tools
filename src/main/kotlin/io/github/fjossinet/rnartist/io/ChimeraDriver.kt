@@ -1,0 +1,504 @@
+package io.github.fjossinet.rnartist.io
+
+import io.github.fjossinet.rnartist.Mediator
+import io.github.fjossinet.rnartist.core.RnartistConfig.chimeraHost
+import io.github.fjossinet.rnartist.core.RnartistConfig.chimeraPort
+import io.github.fjossinet.rnartist.core.io.createTemporaryFile
+import io.github.fjossinet.rnartist.core.model.*
+import io.github.fjossinet.rnartist.io.*
+import java.io.*
+import java.net.MalformedURLException
+import java.net.URL
+import java.net.URLEncoder
+import javax.swing.SwingWorker
+
+
+open class ChimeraDriver(val mediator:Mediator) {
+
+    enum class RENDERING {
+        STICK, CARTOON, SHOW_RIBBON, HIDE_RIBBON
+    }
+
+    //the URL constructed from the host and port defined in the RNArtist settings
+    var baseURL: String? = null
+
+    //the pdbFile is given to Chimera to load and display the 3D structure
+    var sessionFile: File? = null
+
+    init {
+        try {
+            baseURL = "http://" + chimeraHost + ":" + chimeraPort + "/run"
+        } catch (e: MalformedURLException) {
+            e.printStackTrace()
+        }
+    }
+
+    @Throws(MalformedURLException::class)
+    fun connectToRestServer() {
+        baseURL = "http://" + chimeraHost + ":" + chimeraPort + "/run"
+        showVersion()
+    }
+
+    fun showVersion() {
+        postCommand("version")
+    }
+
+    fun displayCurrent3D() {
+        mediator.currentDrawing.get()?.secondaryStructureDrawing?.secondaryStructure?.let { ss ->
+            this.closeSession()
+        }
+    }
+
+    open fun postCommand(command: String): String? {
+        if (baseURL == null) return null
+        try {
+            object : SwingWorker<Any?, Any?>() {
+                @Throws(Exception::class)
+                override fun doInBackground(): Any? {
+                    if (baseURL != null) {
+                        val data = URLEncoder.encode("command", "UTF-8") + "=" + URLEncoder.encode(command, "UTF-8")
+                        val conn = URL(baseURL).openConnection()
+                        conn.doOutput = true
+                        val wr = OutputStreamWriter(conn.getOutputStream())
+                        wr.write(data)
+                        wr.flush()
+                        val result = StringBuffer()
+                        //Get the response
+                        val rd = BufferedReader(InputStreamReader(conn.getInputStream()))
+                        var line: String
+                        while (rd.readLine().also { line = it } != null) result.append("""
+    $line
+    
+    """.trimIndent())
+                        wr.close()
+                        rd.close()
+                        return result.toString();
+                    }
+                    return null
+                }
+            }.execute()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return null
+    }
+
+    fun closeSession() {
+        sessionFile = null
+        postCommand("close session")
+    }
+
+    fun close() {
+        postCommand("stop noask")
+    }
+
+    fun represent(mode: RENDERING, positions: List<Int>) {
+        mediator.currentDrawing.get()?.secondaryStructureDrawing?.let { drawing ->
+            val chainName: String = drawing.secondaryStructure.rna.name
+            var numberingSystem: List<String>? =  drawing.secondaryStructure.tertiaryStructure?.getNumberingSystem()
+            if (numberingSystem != null) {
+                val atomsSpec = StringBuffer()
+                if (!positions.isEmpty()) {
+                    atomsSpec.append("#0:")
+                    for (pos in positions) atomsSpec.append(numberingSystem[pos - 1] + "." + chainName + ",")
+                    atomsSpec.deleteCharAt(atomsSpec.length - 1)
+                }
+                when (mode) {
+                    RENDERING.CARTOON -> {
+                        val command = StringBuffer("nucleotides side tube/slab $atomsSpec")
+                        postCommand(command.toString())
+                    }
+                    RENDERING.STICK -> {
+                        val command = StringBuffer("nucleotides sidechain atoms $atomsSpec")
+                        postCommand(command.toString())
+                    }
+                    RENDERING.SHOW_RIBBON -> {
+                        val command = StringBuffer("ribbon $atomsSpec")
+                        postCommand(command.toString())
+                    }
+                    RENDERING.HIDE_RIBBON -> {
+                        val command = StringBuffer("~ribbon $atomsSpec")
+                        postCommand(command.toString())
+                    }
+                }
+            }
+        }
+    }
+
+    open fun selectResidues(positions: List<Int>) {
+        mediator.currentDrawing.get()?.secondaryStructureDrawing?.let { drawing ->
+            val chainName: String = drawing.secondaryStructure.rna.name
+            var numberingSystem: List<String>? =  drawing.secondaryStructure.tertiaryStructure?.getNumberingSystem()
+            if (numberingSystem != null) {
+                val command =
+                    StringBuffer("select #0,2:") //the #2 is to select residues for the refined structure (if any)
+                for (pos in positions) command.append(numberingSystem[pos - 1] + "." + chainName + ",")
+                postCommand(command.substring(0, command.length - 1))
+            }
+        }
+    }
+
+    fun selectionCleared() {
+        postCommand("~select")
+    }
+
+    open fun color3D(residues: List<ResidueDrawing>) {
+        mediator.currentDrawing.get()?.secondaryStructureDrawing?.let { drawing ->
+            val chainName: String = drawing.secondaryStructure.rna.name
+            var numberingSystem: List<String>? =  drawing.secondaryStructure.tertiaryStructure?.getNumberingSystem()
+            if (numberingSystem != null) {
+                val command = StringBuffer()
+                for (r in residues) command.append("color " + r.getColor().red.toFloat() / 255.toFloat() + "," + r.getColor().green
+                    .toFloat() / 255.toFloat() + "," + r.getColor().blue.toFloat() / 255.toFloat() + "," + r.getColor().alpha
+                    .toFloat() / 255.toFloat() + " #0,2:" + numberingSystem[r.absPos - 1] + "." + chainName + "; ")
+                postCommand(command.toString())
+            }
+        }
+    }
+
+    fun setPivot(positions: List<Int>) {
+        mediator.currentDrawing.get()?.secondaryStructureDrawing?.let { drawing ->
+            val chainName: String = drawing.secondaryStructure.rna.name
+            var numberingSystem: List<String>? =  drawing.secondaryStructure.tertiaryStructure?.getNumberingSystem()
+            val command = StringBuffer("cofr #0:")
+            for (pos in positions) command.append(numberingSystem!![pos - 1] + "." + chainName + ",")
+            postCommand(command.substring(0, command.length - 1))
+        }
+    }
+
+    open fun setFocus(positions: List<Int>) {
+        mediator.currentDrawing.get()?.secondaryStructureDrawing?.let { drawing ->
+            val chainName: String = drawing.secondaryStructure.rna.name
+            var numberingSystem: List<String>? =  drawing.secondaryStructure.tertiaryStructure?.getNumberingSystem()
+            val command = StringBuffer("focus #0:")
+            for (pos in positions) command.append(numberingSystem!![pos - 1] + "." + chainName + ",")
+            postCommand(command.substring(0, command.length - 1))
+        }
+    }
+
+    //+++++++ Methods used for 3D modeling (not available with RNArtist at now)
+
+    //+++++++ Methods used for 3D modeling (not available with RNArtist at now)
+    @Throws(Exception::class)
+    fun importStructure(modelID: Int, relativeID: Int) {
+        /*val f = createTemporaryFile("export.pdb")
+        val commandInput = PrintWriter(OutputStreamWriter(BufferedOutputStream(process.getOutputStream())), true)
+        if (relativeID != -1) commandInput.println("write relative " + relativeID + " format pdb " + modelID + " " + f.absolutePath) else commandInput.println(
+            "write format pdb " + modelID + " " + f.absolutePath)
+        Thread.sleep(3000)
+        mediator.getAssemble().loadTertiaryStructures(FileParser.parsePDB(mediator, new FileReader(f)));*/
+    }
+
+    @Throws(Exception::class)
+    fun synchronizeFrom() {
+        /*val f = createTemporaryFile("export.pdb")
+        val commandInput = PrintWriter(OutputStreamWriter(BufferedOutputStream(process.getOutputStream())), true)
+        commandInput.println("write relative 0 format pdb 0 " + f.absolutePath)
+        Thread.sleep(3000)
+        //List<TertiaryStructure> structures = FileParser.parsePDB(mediator, new FileReader(f));
+        val newTS = TertiaryStructure(mediator.rna)
+        if (mediator.getTertiaryStructure() != null)
+            newTS.setPdbId(mediator.getTertiaryStructure().getPdbId());
+        mediator.setTertiaryStructure(newTS);
+        for (TertiaryStructure ts:structures)
+            for (Residue3D residue3D:ts.getResidues()) {
+                Residue3D _residue3D = newTS.addResidue3D(Integer.parseInt(residue3D.getLabel())); //IMPORTANT HERE!!!! CHIMERA HAS TO USE THE LABEL OF THE RESIDUE AS ITS ABSOLUTE POSITION.
+                for (Atom a: residue3D.getAtoms())
+                    if (a.hasCoordinatesFilled())
+                        _residue3D.setAtomCoordinates(a.getName(),a.getX(),a.getY(),a.getZ());
+            }
+        mediator.getSecondaryCanvas().getMessagingSystem().addSingleStep("Synchronization done!!", null, null);
+        mediator.getSecondaryCanvas().getActivityToolBar().stopActivity();*/
+    }
+
+    fun loadRefinedModel(f: File) {
+        postCommand("close 2")
+        postCommand("open 2 " + f.absolutePath)
+    }
+
+    fun removeSelection(positions: List<Int>) {
+        for (pos in positions) postCommand("delete #0:$pos")
+    }
+
+    @Throws(Exception::class)
+    fun synchronizeTo() {
+        val f = createTemporaryFile("model.pdb")
+        //writePDB(mediator.getTertiaryStructure(), true, new PrintWriter(f));
+        postCommand("open 1 " + f.absolutePath)
+        postCommand("delete #0")
+        postCommand("combine #0,1 modelId 0 name model close true")
+    }
+
+    fun eraseModel() {
+        postCommand("close 0")
+    }
+
+    fun addResidue(f: File, position: Int, anchorResidue: Int) {
+        postCommand("open " + f.absolutePath)
+        postCommand("match #1:$anchorResidue #0:$anchorResidue")
+        postCommand("delete #1:$anchorResidue")
+        postCommand("combine #0,1 modelId 0 name model close true")
+        //this.synchronizeFrom(false); //we need to to that since Chimera has oved atoms to do the match
+    }
+
+   fun addInteraction(f: File, interaction: Location) {
+        postCommand("open " + f.absolutePath)
+        postCommand("match #1:" + interaction.start + "," + interaction.end + " #0:" + interaction.start + "," + interaction.end)
+        postCommand("delete #0:" + interaction.start) //the old interaction is removed
+        postCommand("delete #0:" + interaction.end)
+        postCommand("combine #0,1 modelId 0 name model close true")
+        //this.synchronizeFrom(false); //we need to to that since Chimera has oved atoms to do the match
+    }
+
+    /*public void addFragment(File f, List<Residue3D> residues, int anchorResidue1, int anchorResidue2, boolean firstFragment) {
+        this.postCommand("open " + f.getAbsolutePath());
+        if (anchorResidue1 != -1 && anchorResidue2 != -1)
+            this.postCommand("match #1:"+anchorResidue1+","+anchorResidue2+" #0:"+anchorResidue1+","+anchorResidue2);
+        else if (anchorResidue1 != -1) {
+            this.postCommand("match #1:"+anchorResidue1+" #0:"+anchorResidue1);
+        }
+        else if (anchorResidue2 != -1)
+            this.postCommand("match #1:"+anchorResidue2+" #0:"+anchorResidue2);
+        if (!firstFragment) {
+            for (Residue3D r:residues)
+                if (r.getAbsolutePosition() != anchorResidue1 && r.getAbsolutePosition() != anchorResidue2)
+                    this.postCommand("delete #0:"+r.getAbsolutePosition());
+
+            if (anchorResidue1 != -1)
+                this.postCommand("delete #1:"+anchorResidue1);
+            if (anchorResidue2 != -1)
+                this.postCommand("delete #1:"+anchorResidue2);
+        }
+        this.postCommand("combine #0,1 modelId 0 name model close true");
+        List<String> positions = new ArrayList<String>();
+        for (Residue3D residue3D:residues)
+            positions.add(residue3D.getLabel());
+        if (anchorResidue1 != -1) //we are not selecting the anchor residues to more easily remove the fragment just added without to remove the anchor residues
+            positions.remove(""+anchorResidue1);
+        if (anchorResidue2 != -1) //we are not selecting the anchor residues to more easily remove the fragment just added without to remove the anchor residues
+            positions.remove(""+anchorResidue2);
+        this.selectResidues(positions);
+    }
+
+    public void substituteBaseBaseInteraction(File f, List<Residue3D> residues) {
+        this.postCommand("open " + f.getAbsolutePath());
+        this.postCommand("match #1:"+residues.get(0).getAbsolutePosition()+","+residues.get(1).getAbsolutePosition()+" #0:"+residues.get(0).getAbsolutePosition()+","+residues.get(1).getAbsolutePosition());
+        for (Residue3D r:residues)
+            this.postCommand("delete #0:"+r.getAbsolutePosition());
+        this.postCommand("combine #0,1 modelId 0 name model close true");
+        List<String> positions = new ArrayList<String>();
+        for (Residue3D residue3D:residues)
+            positions.add(residue3D.getLabel());
+        this.selectResidues(positions);
+    }
+
+    public void addFragment(File f, List<Residue3D> computedResidues, List<Residue3D> previousResidues, boolean firstFragment) {
+        //We first search for residues already in the 3D scene
+        int anchorResidue1 = -1, anchorResidue2 = -1;
+        List<Residue3D> toBedeleted = new ArrayList<Residue3D>();
+        for (Residue3D r: computedResidues) {
+            for (Residue3D already: previousResidues) {
+                if (r.getAbsolutePosition() == already.getAbsolutePosition())
+                    toBedeleted.add(already);
+            }
+        }
+
+        if (toBedeleted.size() == 1)
+            anchorResidue1 = toBedeleted.get(0).getAbsolutePosition();
+        if (toBedeleted.size() == 2 && mediator.getCanvas2D().getSecondaryStructureDrawing().getSecondaryStructure().getPairedResidueInSecondaryInteraction(mediator.getSecondaryStructure().getResidue(toBedeleted.get(0).getAbsolutePosition())).getAbsolutePosition() == toBedeleted.get(1).getAbsolutePosition()) {
+            anchorResidue1 = toBedeleted.get(0).getAbsolutePosition();
+            anchorResidue2 = toBedeleted.get(1).getAbsolutePosition();
+        }
+        else {
+            List<Integer> positions = new ArrayList<Integer>();
+            for (Residue3D r: toBedeleted)
+                positions.add(r.getAbsolutePosition());
+            anchorResidue1 = (Integer) JOptionPane.showInputDialog(null, "Choose the anchor position", "Choose the anchor position", JOptionPane.PLAIN_MESSAGE, null, positions.toArray(new Integer[]{}), positions.get(0));
+        }
+
+        this.postCommand("open " + f.getAbsolutePath());
+        if (anchorResidue1 != -1 && anchorResidue2 != -1)
+            this.postCommand("match #1:"+anchorResidue1+","+anchorResidue2+" #0:"+anchorResidue1+","+anchorResidue2);
+        else if (anchorResidue1 != -1) {
+            this.postCommand("match #1:"+anchorResidue1+" #0:"+anchorResidue1);
+        }
+        else if (anchorResidue2 != -1)
+            this.postCommand("match #1:"+anchorResidue2+" #0:"+anchorResidue2);
+        if (!firstFragment) {
+            for (Residue3D r:toBedeleted)
+                this.postCommand("delete #0:"+r.getAbsolutePosition());
+        }
+        this.postCommand("combine #0,1 modelId 0 name model close true");
+        List<String> positions = new ArrayList<String>();
+        for (Residue3D residue3D:computedResidues)
+            positions.add(residue3D.getLabel());
+        if (anchorResidue1 != -1) //we are not selecting the anchor residues to more easily remove the fragment just added without to remove the anchor residues
+            positions.remove(""+anchorResidue1);
+        if (anchorResidue2 != -1) //we are not selecting the anchor residues to more easily remove the fragment just added without to remove the anchor residues
+            positions.remove(""+anchorResidue2);
+        this.selectResidues(positions);
+    }*/
+}
+
+interface Driver {
+    /**
+     * Launch the program
+     *
+     * @param options    options to give to the program at start (at least, an empty array of String)
+     * @param inputFile  input file for the program (can be null)
+     * @param outputFile output file for the program (can be null)
+     * @return the program's output as a File object
+     */
+    @Throws(IOException::class)
+    fun run(options: Array<String>, inputFile: File?, outputFile: File?)
+
+    /**
+     * Close the external application
+     */
+    fun close()
+
+    /**
+     * Send a message to the running external program
+     */
+    fun evaluate(message: String)
+}
+
+abstract class AbstractDriver protected constructor(
+    protected var mediator: Mediator,
+    /**
+     * The external program's full path+name+some options
+     */
+    protected var program: String,
+) : Driver {
+    /**
+     * Creates a new Driver for an external program defined with its name, full path and options
+     *
+     * @param program the program's name and its full path. Some options can also be precised at this level.
+     */
+    init {
+        program = program
+    }
+}
+
+/**
+ * A driver for an application staying alive until an explicit close message.
+ * This Driver is designed to launch and communicate with a graphical application for example
+ */
+abstract class OnHangApplicationDriver protected constructor(mediator: Mediator, program: String) :
+    AbstractDriver(mediator, program) {
+    protected var process: Process? = null
+
+    @Throws(IOException::class)
+    override fun run(options: Array<String>, inputFile: File?, outputFile: File?) {
+        val command = arrayOfNulls<String>(options.size + 1 /*1 is for the command name*/)
+        command[0] = program
+        var i = 0
+        while (i < options.size) {
+            command[i + 1] = options[i]
+            i++
+        }
+        val b = StringBuffer(command[0])
+        for (k in 1 until command.size) {
+            b.append(" ")
+            b.append(command[k])
+        }
+        val pb = ProcessBuilder(*command)
+        pb.redirectErrorStream(true)
+        process = pb.start()
+    }
+
+    override fun evaluate(command: String) {
+        if (process != null) {
+            object : org.jdesktop.swingworker.SwingWorker<Any?, Any?>() {
+                private var commandInput: PrintWriter? = null
+
+                @Throws(java.lang.Exception::class)
+                override fun doInBackground(): Any? {
+                    commandInput = PrintWriter(OutputStreamWriter(BufferedOutputStream(process!!.outputStream)), true)
+                    commandInput!!.println(command)
+                    return null
+                }
+            }.execute()
+            object : org.jdesktop.swingworker.SwingWorker<Any?, Any?>() {
+                private var commandOutput: BufferedReader? = null
+                @Throws(java.lang.Exception::class)
+                public override fun doInBackground(): Any? {
+                    commandOutput = BufferedReader(InputStreamReader(process!!.inputStream))
+                    try {
+                        commandOutput!!.readLine()
+                        commandOutput!!.reset()
+                    } catch (e: IOException) {
+                        println(e.message)
+                        return null
+                    }
+                    return null
+                }
+            }.execute()
+            object : org.jdesktop.swingworker.SwingWorker<Any?, Any?>() {
+                private var errorStream: BufferedReader? = null
+                @Throws(java.lang.Exception::class)
+                public override fun doInBackground(): Any? {
+                    errorStream = BufferedReader(InputStreamReader(process!!.errorStream))
+                    try {
+                        errorStream!!.readLine()
+                        errorStream!!.reset()
+                    } catch (e: IOException) {
+                        println(e.message)
+                        return null
+                    }
+                    return null
+                }
+            }.execute()
+        }
+    }
+}
+
+abstract class AbstractTertiaryViewerDriver(mediator: Mediator, tertiaryViewerCommand: String) :
+    OnHangApplicationDriver(mediator, tertiaryViewerCommand), TertiaryViewerDriver {
+    override fun closeSession() {}
+    override fun restoreSession(sessionFile: File, pdbFile: File) {}
+    override fun removeSelection(positions: List<Int>) {}
+    override fun addFragment(
+        f: File,
+        residues: List<Residue3D>,
+        anchorResidue1: Int,
+        anchorResidue2: Int,
+        firstFragment: Boolean,
+    ) {
+    }
+
+    override fun addInteraction(f: File, interaction: Location) {}
+    override fun addResidue(f: File, position: Int, anchorResidue: Int) {}
+
+    /**
+     * Close the tertiary viewer
+     */
+    override fun close() {
+        process?.destroy()
+    }
+
+    override fun eraseModel() {}
+
+    open fun selectionCleared() {}
+
+    @Throws(IOException::class)
+    abstract fun saveSession(sessioNFile: File, pdbFile: File)
+}
+
+interface TertiaryViewerDriver : Driver {
+    fun loadTertiaryStructure(f: File)
+    fun closeSession()
+    fun restoreSession(sessionFile: File, pdbFile: File)
+    fun addFragment(
+        f: File,
+        residues: List<Residue3D>,
+        anchorResidue1: Int,
+        anchorResidue2: Int,
+        firstFragment: Boolean,
+    )
+
+    fun addInteraction(f: File, interaction: Location)
+    fun addResidue(f: File, position: Int, anchorResidue: Int)
+    fun removeSelection(positions: List<Int>)
+    fun eraseModel()
+}
